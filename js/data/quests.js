@@ -1,12 +1,12 @@
 /**
- * 乙女版章节配置、百晓万事坊委托清单与敌方阵容配置
+ * 章节配置、百晓万事坊委托清单与敌方阵容配置（五姓五派独立设定）
  */
 
 export const CHAPTERS = {
-  0: { id: 0, title: '序章 · 初抵朱砂渡', objective: '初入江南古镇，结识沈家三兄弟（含儒雅熟龄掌柜沈青舟）。' },
-  1: { id: 1, title: '第一章 · 江南风波起', objective: '在百晓万事坊接委托历练，拜访心仪之人；准备妥当后接取【守卫南城门】推进主线。' },
-  2: { id: 2, title: '第二章 · 古渡迷雾深', objective: '冷面剑客楚霜刃已入队！可往灵枢占星阁拜访萧玄澜阁主，完成委托后接取【古庵异变 · 营救掌柜】。' },
-  3: { id: 3, title: '第三章 · 赤泪前尘录', objective: '五男齐聚，最高五连击解锁！完成【采珠奇遇】与【情报公子】后，接取【决战前夜】定下终身之约。' },
+  0: { id: 0, title: '序章 · 初抵朱砂渡', objective: '初入江南古镇，结识镇远镖局霍赤阳、醉月酒坊顾青舟与济世药庐温素衡。' },
+  1: { id: 1, title: '第一章 · 江南风波起', objective: '在百晓万事坊接委托历练，前往镖局、酒坊、药庐、占星阁寻访心仪之人；备妥后接取【守卫南城门】推进主线。' },
+  2: { id: 2, title: '第二章 · 古渡迷雾深', objective: '塞外孤鸿剑客楚霜刃已入队！可往灵枢占星阁拜访清冷天才谢玄澜，完成委托后接取【古庵异变 · 营救掌柜】。' },
+  3: { id: 3, title: '第三章 · 赤泪前尘录', objective: '五位男主齐聚，最高五连击解锁！完成【采珠奇遇】与【情报公子】后，接取【决战前夜】定下终身之约。' },
   4: { id: 4, title: '终章 · 红泪千年誓', objective: '月下定情，随后直捣玄煞古坛，了结八百年恩怨！' }
 };
 
@@ -66,10 +66,10 @@ export const QUESTS = [
     repeatable: false,
     isChapterEnd: false,
     title: '调查青莲河床异象',
-    client: '沈家药庐邻里',
+    client: '济世药庐邻里',
     rewardGold: 220,
     bonusGold: 180,
-    desc: '河滩近日水气阴寒、常有魅影作祟。与温柔的沈素衡同行查探，贴心回应可得额外感谢。',
+    desc: '河滩近日水气阴寒、常有魅影作祟。与济世药庐少主温素衡同行查探，贴心回应可得额外谢礼。',
     preScene: 'q_ch1_river_pre',
     postScene: 'q_ch1_river_post',
     bg: 'assets/images/bg_pier_night.jpg',
@@ -81,7 +81,7 @@ export const QUESTS = [
     repeatable: false,
     isChapterEnd: false,
     title: '寻回古剑【青霜】',
-    client: '江南收藏家顾老爷',
+    client: '江南收藏家钱老爷',
     rewardGold: 250,
     bonusGold: 600,
     desc: '雇主重金悬赏失窃的传家宝剑！请牢记剑名【青霜剑】——带回真剑可获 600 两额外赏金！',
@@ -98,7 +98,7 @@ export const QUESTS = [
     title: '【主线推进】守卫南城门',
     client: '朱砂渡知县',
     rewardGold: 420,
-    desc: '玄煞斥候与白衣冷面剑客现身南门！接取此委托将结束第一章并进入第二章（建议先清支线、寻访心仪之人）。',
+    desc: '玄煞斥候与漠北冷面剑客现身南门！接取此委托将结束第一章并进入第二章（建议先清支线、寻访心仪之人）。',
     preScene: 'q_ch1_end_pre',
     postScene: 'q_ch1_end_post',
     bg: 'assets/images/bg_pier_night.jpg',
@@ -142,7 +142,7 @@ export const QUESTS = [
     title: '【主线推进】古庵异变 · 营救客栈掌柜',
     client: '归云客栈急报',
     rewardGold: 600,
-    desc: '客栈掌柜遭玄煞黑袍长老掳往古庵！此战将见证萧玄澜阁主显露真身，并回溯八百年前真相进入第三章。',
+    desc: '客栈老板娘遭玄煞黑袍长老掳往古庵！此战将见证清冷天才谢玄澜显露玄武玉真身，并回溯八百年前真相进入第三章。',
     preScene: 'q_ch2_end_pre',
     postScene: 'q_ch2_end_post',
     bg: 'assets/images/bg_astrology.jpg',
@@ -171,9 +171,9 @@ export const QUESTS = [
     repeatable: false,
     isChapterEnd: false,
     title: '玄煞秘巢情报交易',
-    client: '风流情报公子 · 谢香郁',
+    client: '风流情报公子 · 柳香郁',
     rewardGold: 350,
-    desc: '风流狡黠的情报公子谢香郁开价 500 两银子——若舍不得花钱而答应“陪饮抵债”，小心惹得五位男主集体醋意翻天！',
+    desc: '风流狡黠的情报公子柳香郁开价 500 两银子——若舍不得花钱而答应“陪饮抵债”，小心惹得五位男主集体醋意翻天！',
     preScene: 'q_ch3_intel_pre',
     postScene: 'q_ch3_intel_post',
     bg: 'assets/images/bg_inn.jpg',

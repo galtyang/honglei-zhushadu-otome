@@ -196,11 +196,12 @@ class GameApp {
   getLocationCharacters(locId) {
     const ch = this.state.chapter;
     switch (locId) {
-      case 'shenhouse': return ['chiyang', 'qingzhou', 'suheng'];
-      case 'market':    return ['chiyang', 'suheng'];
-      case 'astrology': return ch >= 1 ? ['xuanlan'] : [];
-      case 'pier':      return ch >= 2 ? ['shuangren', 'qingzhou'] : ['qingzhou'];
-      default:          return [];
+      case 'escort':     return ['chiyang'];
+      case 'winery':     return ['qingzhou'];
+      case 'apothecary': return ['suheng'];
+      case 'astrology':  return ch >= 1 ? ['xuanlan'] : [];
+      case 'pier':       return ch >= 2 ? ['shuangren'] : ['qingzhou'];
+      default:           return [];
     }
   }
 
@@ -326,24 +327,24 @@ class GameApp {
 
     const casualLines = {
       chiyang: [
-        '哼，怎么又跑来找我啦？……好吧，陪我去街口买两串冰糖葫芦，我就勉强教你两招青龙烈风腿！',
-        '苏锦璃，下次打架你别老冲在最前面，让我挡在你前头听见没有！'
+        '哼，怎么又跑来镇远镖局找我啦？……好吧，刚押完镖手头宽裕，走，请你吃糖炒栗子去！',
+        '苏锦璃，下次打架别老冲在最前面，让我这镇远少主挡在你前头听见没有！'
       ],
       qingzhou: [
-        '小丫头怎么总爱往我这儿钻？不怕赤阳吃醋呀？来，坐到身边来，大哥给你温了一壶甜桂花酿。',
-        '外头风波再大，进了沈家酒肆这道门，你只管歇着，天塌下来有我替你撑着。'
+        '小丫头怎么总爱往醉月酒坊钻？来，坐到顾叔身边来，给你温了一壶甜润桂花酿。',
+        '外头江湖风波再大，进了醉月坊这道门你只管歇着，天塌下来有我替你撑着。'
       ],
       suheng: [
-        '锦璃，我新采了一批薄荷金银花，给你泡了一壶清凉花茶，喝完再走吧。',
-        '只要能像这样安静地陪你说着闲话，素衡就觉得满院草药都生了甜香。'
+        '锦璃来了？门外闲杂人等我刚用苦药汤打发走了，快进来喝我专为你留的冰糖雪梨茶吧。',
+        '只要锦璃肯常来济世药庐坐坐，我便觉得这满院草药都生了甜香。'
       ],
       xuanlan: [
-        '方才又为你卜了一卦——星轨依旧因你而乱。可不知为何，见你推门进来，我便觉得今日是上上吉。',
-        '占星阁冷清了三十余年，唯有你在时，这满室烛火才显得有了温度。'
+        '……又踩乱我的星尘线。算了，看在你特地跑一趟的份上，桌上那碟温好的桂花糕全赏你吃吧。',
+        '少问我今天卦象如何——只要你平安站在占星阁里，对我而言便是上上签。'
       ],
       shuangren: [
-        '苏姑娘步履愈发轻盈了！若不嫌弃，霜刃愿以木剑陪姑娘拆招十合。',
-        '在下嘴笨，不会说讨姑娘欢心的漂亮话……但只要你回头，我一定就在你身后。'
+        '苏姑娘步履愈发轻盈！若不嫌弃，霜刃愿以木剑陪姑娘拆招十合。',
+        '在下嘴笨，不会说江南公子那些花言巧语……但只要姑娘回头，我定在身后一步之内。'
       ]
     };
 
@@ -569,7 +570,7 @@ class GameApp {
           } else if (quest.id === 'q_ch2_end') {
             recruitMember(this.state, 'xuanlan');
             this.state.chapter = 3;
-            this.showToast('★ 占星阁主【萧玄澜】正式加入队伍！完整五连击解锁！', 'gold');
+            this.showToast('★ 清冷天才【谢玄澜】正式加入队伍！完整五连击解锁！', 'gold');
           }
 
           if (quest.postScene === 'ending_dispatcher') {
@@ -618,7 +619,7 @@ class GameApp {
       const tip = document.createElement('p');
       tip.className = 'card-desc';
       tip.style.marginBottom = '14px';
-      tip.textContent = '前排（最多3人）施展武技物理攻击，后排（最多3人）施展道法奇术与治疗。建议沈青舟配【翠竹灵玉扇】站后排，苏锦璃、沈赤阳、楚霜刃守前排！';
+      tip.textContent = '前排（最多3人）施展武技物理攻击，后排（最多3人）施展道法奇术与治疗。建议顾青舟配【翠竹灵玉扇】站后排，苏锦璃、霍赤阳、楚霜刃守前排！';
       body.appendChild(tip);
 
       const grid = document.createElement('div');
@@ -846,7 +847,7 @@ class GameApp {
       const tip = document.createElement('p');
       tip.className = 'card-desc';
       tip.style.marginBottom = '12px';
-      tip.textContent = '建议在【决战前夜】或重大委托前留一份存档，以便随时读档体验五位男主（含两位熟龄大叔）的不同结局！';
+      tip.textContent = '建议在【决战前夜】或重大委托前留一份存档，以便随时读档体验五位性格迥异男主的不同结局！';
       body.appendChild(tip);
 
       const grid = document.createElement('div');

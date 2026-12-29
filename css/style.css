@@ -1494,7 +1494,8 @@ button, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .card-title {
@@ -1502,6 +1503,8 @@ button, select {
   font-size: 15px;
   font-weight: 700;
   color: var(--paper);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .card-desc {

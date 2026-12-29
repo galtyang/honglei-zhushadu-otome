@@ -1,5 +1,5 @@
 /**
- * 乙女版兵器、护具、丹药、符箓、法术秘籍与五位男主专属赠礼
+ * 五姓五派乙女版兵器、护具、丹药、符箓、法术秘籍与五位男主专属赠礼
  */
 
 export const ITEMS = {
@@ -7,32 +7,32 @@ export const ITEMS = {
   wp_iron_gloves: {
     id: 'wp_iron_gloves', name: '玄铁护手', category: 'weapon', price: 220,
     atk: 9, mag: 0, spd: 1,
-    desc: '沉稳厚重的玄铁拳套，适合苏锦璃、沈赤阳等前排武者。'
+    desc: '沉稳厚重的玄铁拳套，适合苏锦璃、霍赤阳等前排武者。'
   },
   wp_crimson_ribbon: {
     id: 'wp_crimson_ribbon', name: '赤焰云纹护腕', category: 'weapon', price: 480,
     atk: 17, mag: 4, spd: 3,
-    desc: '织入火蚕丝的江湖利器，拳脚出招带起炽热罡风。'
+    desc: '镇远镖局精工火蚕丝护腕，拳脚出招带起炽热罡风。'
   },
   wp_bamboo_fan: {
     id: 'wp_bamboo_fan', name: '翠竹灵玉扇', category: 'weapon', price: 360,
     atk: 11, mag: 14, spd: 2,
-    desc: '物法双修的雅致折扇，既加劲力又增道法灵威，极契合沈青舟。'
+    desc: '物法双修的雅致折扇，既加劲力又增道法灵威，极契合顾青舟。'
   },
   wp_silver_needle: {
     id: 'wp_silver_needle', name: '白玉灵针匣', category: 'weapon', price: 420,
     atk: 5, mag: 18, spd: 2,
-    desc: '药庐秘制的玄银针匣，令沈素衡的治疗与金系法术威力倍增。'
+    desc: '济世药庐秘制玄银针匣，令温素衡的治疗与金系法术威力倍增。'
   },
   wp_star_astrolabe: {
     id: 'wp_star_astrolabe', name: '紫微青铜仪', category: 'weapon', price: 650,
     atk: 6, mag: 26, spd: 3,
-    desc: '铭刻二十八星宿的精工星盘，后排法师萧玄澜的梦寐之器。'
+    desc: '铭刻二十八星宿的精工星盘，后排法师谢玄澜的梦寐之器。'
   },
   wp_frost_blade: {
     id: 'wp_frost_blade', name: '秋水寒鸿剑', category: 'weapon', price: 720,
     atk: 26, mag: 0, spd: 5,
-    desc: '削铁如泥的江南名剑，楚霜刃执之如虎添翼。'
+    desc: '削铁如泥的塞外名剑，楚霜刃执之如虎添翼。'
   },
 
   // ===== 护具 =====
@@ -54,9 +54,9 @@ export const ITEMS = {
 
   // ===== 恢复丹药 =====
   con_herb_pill: {
-    id: 'con_herb_pill', name: '江南金疮散', category: 'consumable', price: 60,
+    id: 'con_herb_pill', name: '济世金疮散', category: 'consumable', price: 60,
     effect: 'heal_hp', value: 75,
-    desc: '沈家药庐秘制伤药，战斗中可为一名同伴恢复 75 点气血。'
+    desc: '济世药庐秘制伤药，战斗中可为一名同伴恢复 75 点气血。'
   },
   con_spirit_tea: {
     id: 'con_spirit_tea', name: '碧螺清心露', category: 'consumable', price: 90,
@@ -86,7 +86,7 @@ export const ITEMS = {
     desc: '一次性符箓：令我方全体恢复 65 点气血。'
   },
 
-  // ===== 法术秘籍（永久学习，微降真气上限） =====
+  // ===== 法术秘籍 =====
   book_blaze: {
     id: 'book_blaze', name: '《离火焚天诀》秘籍', category: 'book', price: 320,
     skillId: 'scroll_blaze', mpPenalty: 4,
@@ -111,28 +111,28 @@ export const ITEMS = {
   // ===== 五位男主专属赠礼 =====
   gift_tassel: {
     id: 'gift_tassel', name: '赤玉流苏剑穗', category: 'gift', price: 240,
-    affinity: 10, favoriteBonus: 8, targetHint: '沈赤阳尤喜',
-    desc: '殷红如火的玉结剑穗，配少年英气正相宜（沈赤阳最爱）。'
+    affinity: 10, favoriteBonus: 8, targetHint: '霍赤阳尤喜',
+    desc: '殷红如火的玉结流苏，配镖局少主意气风发正相宜（霍赤阳最爱）。'
   },
   gift_wine: {
     id: 'gift_wine', name: '十年桂花陈酿', category: 'gift', price: 260,
-    affinity: 10, favoriteBonus: 8, targetHint: '沈青舟尤喜',
-    desc: '封坛十年的姑苏桂花蜜酒，醇厚绵长（熟龄掌柜沈青舟最爱）。'
+    affinity: 10, favoriteBonus: 8, targetHint: '顾青舟尤喜',
+    desc: '封坛十年的姑苏桂花蜜酒，醇厚绵长（熟龄大叔顾青舟最爱）。'
   },
   gift_teaset: {
     id: 'gift_teaset', name: '青瓷兰草茶盏', category: 'gift', price: 220,
-    affinity: 10, favoriteBonus: 8, targetHint: '沈素衡尤喜',
-    desc: '温润雅致的龙泉青瓷茶盏，宜烹煎药茶（沈素衡最爱）。'
+    affinity: 10, favoriteBonus: 8, targetHint: '温素衡尤喜',
+    desc: '温润雅致的龙泉青瓷茶盏，宜烹煎草药清茶（温素衡最爱）。'
   },
   gift_compass: {
     id: 'gift_compass', name: '古铜星象罗盘', category: 'gift', price: 280,
-    affinity: 10, favoriteBonus: 8, targetHint: '萧玄澜尤喜',
-    desc: '传自钦天监旧藏的精致罗盘，可观星定脉（占星阁主萧玄澜最爱）。'
+    affinity: 10, favoriteBonus: 8, targetHint: '谢玄澜尤喜',
+    desc: '传自钦天监旧藏的精致罗盘，洁净雅致（清冷天才谢玄澜最爱）。'
   },
   gift_whetstone: {
     id: 'gift_whetstone', name: '寒潭玉髓砺剑石', category: 'gift', price: 260,
     affinity: 10, favoriteBonus: 8, targetHint: '楚霜刃尤喜',
-    desc: '产自天山寒潭的温润砥石，极宜养护宝剑（楚霜刃最爱）。'
+    desc: '产自天山寒潭的温润砥石，极宜养护佩剑（楚霜刃最爱）。'
   }
 };
 
