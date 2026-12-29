@@ -19,10 +19,10 @@ export const STORY_SCENES = {
     lines: [
       { speaker: 'narrator', text: '暮秋时节，江南水乡“朱砂渡”枫叶似火，运河上画舫红灯次第亮起，桂花甜香与酒旗风声交织在青石长街。' },
       { speaker: 'jinli', sprites: ['jinli'], text: '呼……走了三天山路，总算见到热热闹闹的江南古镇啦！师父让我下山红尘炼心，可当务之急，分明是先买两笼蟹粉小笼填饱肚子！' },
-      { speaker: 'narrator', sprites: ['jinli'], text: '话音刚落，街口一骑红影翻身跃下，一个身着红金劲装、眉眼飞扬的少年郎正扛着镖箱急奔，恰好与盯着点心铺发呆的苏锦璃撞了个满怀！' },
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '喂！哪来的小丫头走路只盯着包子铺看呀？差点害我镇远镖局这一箱上等杭绸摔进河里！' },
+      { speaker: 'narrator', sprites: ['jinli'], fx: 'shake', text: '话音刚落，街口一骑红影翻身跃下，一个身着红金劲装、眉眼飞扬的少年郎正扛着镖箱急奔，恰好与盯着点心铺发呆的苏锦璃撞了个满怀！' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喂！哪来的小丫头走路只盯着包子铺看呀？差点害我镇远镖局这一箱上等杭绸摔进河里！' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '谁只看包子铺了！明明是你扛着箱子像阵火风似的乱冲……哎呀，我的袖口勾到你的铜箱角，扯出好大一道口子！' },
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '（瞥见你被扯破的衣袖，桀骜的眉头立刻微微一蹙，耳根悄悄发红）嘶……我霍赤阳走镖向来赏罚分明，撞坏姑娘衣裳算我镇远镖局理亏！走，前头就是“醉月酒坊”，我先请你吃顿好的压压惊，再赔你一身新料子！' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '（瞥见你被扯破的衣袖，桀骜的眉头立刻微微一蹙，耳根悄悄发红）嘶……我霍赤阳走镖向来赏罚分明，撞坏姑娘衣裳算我镇远镖局理亏！走，前头就是“醉月酒坊”，我先请你吃顿好的压压惊，再赔你一身新料子！' },
       {
         choicePrompt: '镇远镖局的红衣少主虽嘴硬，眼神却坦荡赤诚，你决定……',
         choices: [
@@ -30,7 +30,7 @@ export const STORY_SCENES = {
             label: '爽快一笑：“好呀，霍少主请客，那我可就不客气啦！”',
             effects: { affinity: { chiyang: 8 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '哈哈，倒是个不扭捏的痛快女侠！跟紧点，别又被路边糖人勾走了魂！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '哈哈，倒是个不扭捏的痛快女侠！跟紧点，别又被路边糖人勾走了魂！' }
             ]
           },
           {
@@ -43,15 +43,16 @@ export const STORY_SCENES = {
         ]
       },
       {
-        bg: 'assets/images/bg_inn.jpg',
-        loc: '醉月酒坊 · 桂影雅堂',
+        bg: 'assets/images/bg_winery.jpg',
+        loc: '醉月酒坊 · 临水桂阁',
+        unlockCg: 'bg_winery',
         speaker: 'narrator',
         sprites: ['chiyang', 'qingzhou'],
-        text: '刚踏入“醉月酒坊”，醇厚桂香扑面而来。雕花木栏旁，一位三十余岁、身着翠竹青衫的儒雅男子正执扇浅酌，眉眼带笑地抬眸看过来。'
+        text: '刚踏入临水而建的“醉月酒坊”，醇厚桂香与晚风扑面而来。雕花回廊旁，一位三十余岁、身着翠竹青衫的儒雅男子正执扇浅酌，眉眼带笑地抬眸看过来。'
       },
-      { speaker: 'qingzhou', sprites: ['chiyang', 'qingzhou'], text: '（笑声低沉温醇，带着几分阅尽千帆的慵懒从容）稀客呀，霍家小少爷今日怎么不急着押镖，倒领了位灵动俏丽的小女侠来我这醉月坊？' },
+      { speaker: 'qingzhou', sprites: ['chiyang', 'qingzhou'], fx: 'close', text: '（笑声低沉温醇，带着几分阅尽千帆的慵懒从容）稀客呀，霍家小少爷今日怎么不急着押镖，倒领了位灵动俏丽的小女侠来我这醉月坊？' },
       { speaker: 'chiyang', sprites: ['chiyang', 'qingzhou'], text: '顾东家你别打趣我了！赶紧把你珍藏的桂花蜜糕端两盘上来，账记在镇远镖局头上！' },
-      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（折扇轻合，目光温和地落在你破损的衣袖与手腕红痕上）呵呵，原来是霍少爷毛手毛脚闯了祸。小姑娘，在下顾青舟，这酒坊的主人。快坐下歇歇，别理那冒失小子。' },
+      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（折扇轻合，目光温和地落在你破损的衣袖与手腕红痕上）呵呵，原来是霍少爷毛手毛脚闯了祸。小姑娘，在下顾青舟，这酒坊的主人。快坐下歇歇，别理那冒失小子。' },
       {
         bg: 'assets/images/bg_linhouse.jpg',
         loc: '醉月酒坊 · 邻院药香',
@@ -64,33 +65,33 @@ export const STORY_SCENES = {
       { speaker: 'chiyang', sprites: ['chiyang', 'suheng'], text: '喂温素衡！你少阴阳怪气，我这不正要赔她新衣裳吗！' },
       { speaker: 'qingzhou', sprites: ['qingzhou', 'suheng'], text: '（摇扇低笑看戏）一个急着赔钱，一个急着把人拐去药庐——苏姑娘，看来你刚进朱砂渡，便把镇上最难缠的几位主儿全招惹齐了。' },
       {
-        choicePrompt: '三方人马各不相让：镖局少主直球赔礼、酒坊熟龄东家含笑邀酒、药庐医者温言细语。你先回应谁？',
+        choicePrompt: '三方人马各不相让：镖局少主直球赔礼、酒坊东家含笑邀酒、药庐医者温言细语。你先回应谁？',
         choices: [
           {
-            label: '微笑望向顾青舟：“顾东家气度从容，不如先讨一盏您的桂花醉压压惊？”',
+            label: '微笑望向顾青舟：“顾东家气度从容，不如先讨一盏桂花醉压惊？”',
             effects: { affinity: { qingzhou: 10, chiyang: 2 } },
             nextLines: [
-              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（眼尾弯起宠溺弧度，亲自替你斟满青瓷杯）哈哈，好眼力的小丫头。别听他们俩斗嘴，喝完这杯甜酒，我让人给你裁件江南最好的云锦衫。' }
+              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（眼尾弯起宠溺弧度，亲自替你斟满青瓷杯）哈哈，好眼力的小丫头。别听他们俩斗嘴，喝完这杯甜酒，我让人给你裁件江南最好的云锦衫。' }
             ]
           },
           {
             label: '伸出手腕递给温素衡：“那就劳烦温公子替我上药缝袖啦。”',
             effects: { affinity: { suheng: 10, chiyang: -2 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（唇角勾起一抹不易察觉的得意微弧，动作轻柔如羽）姑娘放心，素衡下手极轻，绝不会弄疼您半分——至于某位毛躁的霍少主，就不必跟着挤进药庐添乱了。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（唇角勾起一抹不易察觉的得意微弧，动作轻柔如羽）姑娘放心，素衡下手极轻，绝不会弄疼您半分——至于某位毛躁的霍少主，就不必跟着挤进药庐添乱了。' }
             ]
           },
           {
-            label: '朝霍赤阳扬起下巴：“先说好，霍少主答应的桂花糕可别想赖账！”',
+            label: '朝霍赤阳扬起下巴：“说好了，霍少主的桂花糕可别赖账！”',
             effects: { affinity: { chiyang: 10, suheng: -1 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '（瞬间眉开眼笑）听见没温素衡！姑娘还是认我霍赤阳的账！走，今晚管够，吃到撑为止！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '（瞬间眉开眼笑）听见没温素衡！姑娘还是认我霍赤阳的账！走，今晚管够，吃到撑为止！' }
             ]
           }
         ]
       },
-      { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '（笑意忽收，深邃目光凝在你胸前红玉佩上）……且慢。苏姑娘，你颈间那枚古玉竟在泛光？霍少爷、温少主，你们各自家传的青龙、白虎红玉，是不是也在发烫？' },
-      { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], text: '话音刚落，镇远镖局的青龙红玉、醉月酒坊的朱雀红玉、济世药庐的白虎红玉竟同时亮起微光，与苏锦璃的赤泪古玉遥相呼应！' },
+      { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], fx: 'flash', text: '（笑意忽收，深邃目光凝在你胸前红玉佩上）……且慢。苏姑娘，你颈间那枚古玉竟在泛光？霍少爷、温少主，你们各自家传的青龙、白虎红玉，是不是也在发烫？' },
+      { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], fx: 'flash', text: '话音刚落，镇远镖局的青龙红玉、醉月酒坊的朱雀红玉、济世药庐的白虎红玉竟同时亮起微光，与苏锦璃的赤泪古玉遥相呼应！' },
       { speaker: 'suheng', sprites: ['suheng', 'qingzhou'], text: '古籍记载四象红玉互不相干，唯独宿缘之人现世才会共鸣……看来近来城外“玄煞族”频繁作乱，正是冲着这几块玉来的。' },
       { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '（语气温沉却令人无比安心）虽说我们几家平日各行其道，但既为四象守护者，又遇上了苏姑娘，便该暂且联手。你若不嫌弃，今后白日可在【百晓万事坊】接委托历练，平时也可随时去镖局、酒坊、药庐寻我们——有我顾青舟在，绝不让你在朱砂渡受半点委屈。' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '太好啦！行侠仗义本就是我辈分内事，更何况能和这么有意思的几位豪杰结伴同行，这趟江湖我闯定了！' },
@@ -105,7 +106,7 @@ export const STORY_SCENES = {
             ]
           },
           {
-            label: '留步【醉月酒坊】陪熟龄大叔顾青舟月下小酌',
+            label: '留步【醉月酒坊】，与顾东家月下小酌',
             effects: { affinity: { qingzhou: 9 } },
             nextLines: [
               { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '小丫头怎么还不回客栈歇着？来，披好外衫，夜露寒。记住哦，战斗后经验倒计归零，一定要去【归云客栈】踏踏实实睡上一觉才会正式升级，可别傻乎乎拼命累着自己。' }
@@ -319,7 +320,7 @@ export const STORY_SCENES = {
             ]
           },
           {
-            label: '送给熟龄大叔【顾青舟】——谢他一路温柔纵容',
+            label: '赠予醉月东家【顾青舟】——谢他一路温柔纵容',
             effects: { affinity: { qingzhou: 18 }, flag: 'q_ch3_pearl_perfect' },
             nextLines: [
               { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（怔了一瞬，随即低笑将你的手连同明珠一起拢在温热掌心）小丫头，收了你的信物，顾叔可就没法只拿你当小辈哄着了。等此战了结，随我回醉月坊喝合卺酒，好不好？' }
@@ -410,7 +411,7 @@ export const STORY_SCENES = {
             ]
           },
           {
-            label: '去找醉月酒坊大叔【顾青舟】——桂香盈袖，温柔倚靠',
+            label: '往醉月酒坊寻【顾青舟】——桂香盈袖，温柔倚靠',
             effects: { flag: 'eve_target_qingzhou', affinity: { qingzhou: 6 } },
             nextLines: [
               { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（将你轻轻拥入带着桂花酒香的怀抱，声音低沉而克制地颤抖）傻丫头，我今年三十有四，本怕年岁相差太多耽误了你……可既然你奔向了我，明日归来，顾青舟便用余生将你捧在掌心，再不放手。' }
@@ -455,9 +456,10 @@ export const STORY_SCENES = {
   // =========================================================
   visit_chiyang_1: {
     loc: '镇远镖局 · 演武场',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_escort.jpg',
+    unlockCg: 'bg_escort',
     lines: [
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '喝！哈！——喂，苏锦璃，趴在镇远镖局墙头偷看本少爷练腿法干嘛？是不是觉得我走镖英姿帅呆了？' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喝！哈！——喂，苏锦璃，趴在镇远镖局墙头偷看本少爷练腿法干嘛？是不是觉得我走镖英姿帅呆了？' },
       {
         choicePrompt: '少年擦着额角汗珠得意地冲你挑眉，你笑着回应：',
         choices: [
@@ -465,14 +467,14 @@ export const STORY_SCENES = {
             label: '“嗯，霍少主认真练武的样子确实耀眼得移不开眼。”',
             effects: { affinity: { chiyang: 10 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '咳、咳咳！你怎么直球打得这么狠啊？！……别笑了！走，本少爷请你吃巷口最甜的糖炒栗子！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '咳、咳咳！你怎么直球打得这么狠啊？！……别笑了！走，本少爷请你吃巷口最甜的糖炒栗子！' }
             ]
           },
           {
             label: '“少臭美啦，收腿慢了半拍，下来跟我拆两招！”',
             effects: { affinity: { chiyang: 7 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '好哇敢挑我镇远镖局的毛病！看招——哈哈，跟你切磋真是痛快极了！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '好哇敢挑我镇远镖局的毛病！看招——哈哈，跟你切磋真是痛快极了！' }
             ]
           }
         ]
@@ -481,7 +483,7 @@ export const STORY_SCENES = {
   },
   visit_chiyang_2: {
     loc: '镇远镖局 · 朱砂街口',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_escort.jpg',
     lines: [
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '喏，拿着！刚才押完城西那趟镖，顺路把整条街最后两包刚出锅的糖炒栗子和凤凰糖画全包圆了……才不是怕你馋嘴专门排的队！' },
       {
@@ -491,7 +493,7 @@ export const STORY_SCENES = {
             label: '踮脚笑看他：“嘴硬的霍少主其实最体贴啦，谢谢你。”',
             effects: { affinity: { chiyang: 12 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '唔……你再这么笑，我以后每押完一趟镖，都要把全江南的点心都扛回来孝敬你！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '唔……你再这么笑，我以后每押完一趟镖，都要把全江南的点心都扛回来孝敬你！' }
             ]
           },
           {
@@ -507,10 +509,11 @@ export const STORY_SCENES = {
   },
 
   visit_qingzhou_1: {
-    loc: '醉月酒坊 · 桂花酒窖',
-    bg: 'assets/images/bg_inn.jpg',
+    loc: '醉月酒坊 · 临水桂阁',
+    bg: 'assets/images/bg_winery.jpg',
+    unlockCg: 'bg_winery',
     lines: [
-      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（34岁的醉月酒坊东家正摇扇启封一坛陈酿，见你探头进来，眼角漾开温醇宠溺的笑意）小锦璃的鼻子可真灵，这坛十年秋露桂花醉刚启封就寻过来了。来，替顾叔尝尝甜度合不合心意？' },
+      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'close', text: '（34岁的醉月酒坊东家正摇扇启封一坛陈酿，见你探头进来，眼角漾开温醇宠溺的笑意）小锦璃的鼻子可真灵，这坛十年秋露桂花醉刚启封就寻过来了。来，替顾叔尝尝甜度合不合心意？' },
       {
         choicePrompt: '他微微倾身替你斟酒，醇厚桂香混着熟男沉稳的松木气息萦绕身畔：',
         choices: [
@@ -518,14 +521,14 @@ export const STORY_SCENES = {
             label: '“酒香醇厚，更胜江南月色——青舟叔酿的酒天下第一。”',
             effects: { affinity: { qingzhou: 11 } },
             nextLines: [
-              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（低笑一声，温热指尖轻拂去你发梢一片落桂）小丫头嘴这么甜，可别把顾叔哄得真醉了呀。' }
+              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（低笑一声，温热指尖轻拂去你发梢一片落桂）小丫头嘴这么甜，可别把顾叔哄得真醉了呀。' }
             ]
           },
           {
             label: '“青舟叔昔年在商海奔波，如今退隐江南可会觉得孤单？”',
             effects: { affinity: { qingzhou: 10 } },
             nextLines: [
-              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（目光蓦地柔软下来，声音低沉动人）从前确有几分倦意与孤寂……可自从你闯进醉月坊，这江南烟雨倒突然鲜活起来了。' }
+              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（目光蓦地柔软下来，声音低沉动人）从前确有几分倦意与孤寂……可自从你闯进醉月坊，这江南烟雨倒突然鲜活起来了。' }
             ]
           }
         ]
@@ -534,7 +537,7 @@ export const STORY_SCENES = {
   },
   visit_qingzhou_2: {
     loc: '醉月酒坊 · 临水露台',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_winery.jpg',
     lines: [
       { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '晚风起凉了，怎么穿得这么单薄就跑上露台看船？喏，把我这件青衫外氅披上——放心，带着桂花香，不脏。' },
       {
@@ -544,7 +547,7 @@ export const STORY_SCENES = {
             label: '轻轻拉住他的衣袖：“有青舟叔在身边，再冷的夜风都变暖了。”',
             effects: { affinity: { qingzhou: 13 } },
             nextLines: [
-              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（耳畔传来他极轻的一声叹息，大掌顺势握紧你微凉的手）一口一个“青舟叔”，又偏要这样直白地撩拨我……锦璃，你可真叫我毫无招架之力。' }
+              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（耳畔传来他极轻的一声叹息，大掌顺势握紧你微凉的手）一口一个“青舟叔”，又偏要这样直白地撩拨我……锦璃，你可真叫我毫无招架之力。' }
             ]
           },
           {
@@ -571,7 +574,7 @@ export const STORY_SCENES = {
             label: '“原来素衡还会悄悄吃醋赶跑闲人呀？这甜汤真好喝！”',
             effects: { affinity: { suheng: 12 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（眸光微暗却笑得愈发温雅，轻声道）我从不掩饰自己的私心——若锦璃只喝我熬的汤、只进我药庐的门，我便心满意足了。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（眸光微暗却笑得愈发温雅，轻声道）我从不掩饰自己的私心——若锦璃只喝我熬的汤、只进我药庐的门，我便心满意足了。' }
             ]
           },
           {
@@ -598,7 +601,7 @@ export const STORY_SCENES = {
             label: '轻轻挽住他的手臂：“偏爱我又护短的素衡，其实超迷人的！”',
             effects: { affinity: { suheng: 13 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（耳尖微红，反手稳稳扣紧你的指尖）只要锦璃不嫌我偏执，这双执针悬壶的手，永远只护着你一人。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（耳尖微红，反手稳稳扣紧你的指尖）只要锦璃不嫌我偏执，这双执针悬壶的手，永远只护着你一人。' }
             ]
           },
           {
@@ -618,7 +621,7 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_astrology.jpg',
     unlockCg: 'bg_astrology',
     lines: [
-      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（23岁的天才卦师正垂眸拨动青铜星仪，听见推门声连头也不抬，嗓音清冷带刺）进门踩到我刚画好的星尘线了。苏锦璃，你每天除了乱闯别人的清净地，就没有更雅致的事可做么？' },
+      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'close', text: '（23岁的天才卦师正垂眸拨动青铜星仪，听见推门声连头也不抬，嗓音清冷带刺）进门踩到我刚画好的星尘线了。苏锦璃，你每天除了乱闯别人的清净地，就没有更雅致的事可做么？' },
       {
         choicePrompt: '明明嘴上嫌弃，案几上却早已摆着一盘刚温好的桂花糕与清茶，你眨眨眼回答：',
         choices: [
@@ -626,7 +629,7 @@ export const STORY_SCENES = {
             label: '“谢阁主嘴上赶我走，怎么提前把桂花糕都替我备好啦？”',
             effects: { affinity: { xuanlan: 13 } },
             nextLines: [
-              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（执仪的手微顿，冷白耳尖刹那透红，强装镇定冷哼）……那是、那是算错星象多买的点心，怕放坏了才顺手赏你！要吃快吃，别掉渣在我的星卷上！' }
+              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'blush', text: '（执仪的手微顿，冷白耳尖刹那透红，强装镇定冷哼）……那是、那是算错星象多买的点心，怕放坏了才顺手赏你！要吃快吃，别掉渣在我的星卷上！' }
             ]
           },
           {
@@ -652,7 +655,7 @@ export const STORY_SCENES = {
             label: '走近一步笑看他：“再冷的高岭之花，在我眼里也是心软可爱的谢玄澜呀。”',
             effects: { affinity: { xuanlan: 14 } },
             nextLines: [
-              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（眸光剧烈一颤，伸手轻轻捏住你的脸颊，耳红却声音低柔）谁准你用“可爱”形容本阁主的……罢了。看在你这么大胆的份上，今晚的星河，只准你一个人陪我看。' }
+              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'blush', text: '（眸光剧烈一颤，伸手轻轻捏住你的脸颊，耳红却声音低柔）谁准你用“可爱”形容本阁主的……罢了。看在你这么大胆的份上，今晚的星河，只准你一个人陪我看。' }
             ]
           },
           {
@@ -679,7 +682,7 @@ export const STORY_SCENES = {
             label: '笑盈盈接过插在鬓边：“霜刃把我说过的每句话都记在心上，真叫人感动！”',
             effects: { affinity: { shuangren: 12 } },
             nextLines: [
-              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '（视线定在你鬓边小白花上，整张冷峻的脸瞬间涨红，僵硬抱拳）姑、姑娘戴着极美！在下心率过速，先去渡口挥剑三百下平复气息！' }
+              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], fx: 'blush', text: '（视线定在你鬓边小白花上，整张冷峻的脸瞬间涨红，僵硬抱拳）姑、姑娘戴着极美！在下心率过速，先去渡口挥剑三百下平复气息！' }
             ]
           },
           {
@@ -706,7 +709,7 @@ export const STORY_SCENES = {
             label: '“你眉眼放松笑起来的时候，比漫天月色还要迷人呢。”',
             effects: { affinity: { shuangren: 13 } },
             nextLines: [
-              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '苏、苏锦璃！你怎可说出如此令我剑心大乱之语……可若对象是你，霜刃甘之如饴。' }
+              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], fx: 'blush', text: '苏、苏锦璃！你怎可说出如此令我剑心大乱之语……可若对象是你，霜刃甘之如饴。' }
             ]
           },
           {
@@ -726,25 +729,25 @@ export const STORY_SCENES = {
   // =========================================================
   ending_chiyang: {
     loc: '尾声 · 红衣少主伴天涯',
-    bg: 'assets/images/bg_title.jpg',
+    bg: 'assets/images/bg_escort.jpg',
     unlockCg: 'end_chiyang',
     lines: [
       { speaker: 'narrator', text: '玄煞焰帝的百年执念终于在赤泪玉髓的暖光中烟消云散，朱砂渡重归风平浪静。' },
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '呼——总算大功告成啦！喂，苏锦璃，镇远镖局少夫人的位子我都替你空好了，你可不许赖账！' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '呼——总算大功告成啦！喂，苏锦璃，镇远镖局少夫人的位子我都替你空好了，你可不许赖账！' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '哈哈，谁答应得这么快呀！说好了，往后一起押镖闯江湖，吵架你得先让着我、还要包揽一路糖炒栗子！' },
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '（得意又宠溺地牵紧你的手）一言为定！红衣少主配终南女侠，天涯海角，咱们逛个痛快！' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '（得意又宠溺地牵紧你的手）一言为定！红衣少主配终南女侠，天涯海角，咱们逛个痛快！' },
       { speaker: 'narrator', text: '【真结局 · 霍赤阳线达成：红衣少主伴天涯】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁霍赤阳专属绘卷，可读取“决战前夜”存档攻略其他男主！' }
     ]
   },
   ending_qingzhou: {
     loc: '尾声 · 醉月桂香共余生',
-    bg: 'assets/images/bg_inn.jpg',
+    bg: 'assets/images/bg_winery.jpg',
     unlockCg: 'end_qingzhou',
     lines: [
-      { speaker: 'narrator', text: '尘埃落定，又是一年桂花盛放。醉月酒坊门前红灯高挂，檐下飘出醇厚绵长的桂花酒香。' },
-      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（34岁的儒雅东家收起折扇，从身后将你温柔环入怀中）小老板娘，这坛埋了十年的合卺女儿红，顾叔可算是等到与你共饮的日子了。' },
+      { speaker: 'narrator', text: '尘埃落定，又是一年桂花盛放。醉月酒坊临水回廊红灯高挂，檐下飘出醇厚绵长的桂花酒香。' },
+      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'close', text: '（34岁的儒雅东家收起折扇，从身后将你温柔环入怀中）小老板娘，这坛埋了十年的合卺女儿红，顾叔可算是等到与你共饮的日子了。' },
       { speaker: 'jinli', sprites: ['jinli', 'qingzhou'], text: '青舟叔，往后这酒坊的江湖麻烦我替你打跑，你只管天天给我酿甜酒、讲四海奇闻听就好！' },
-      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '（轻吻你的发顶，笑声低沉温醇）傻丫头，哪有让你挡风波的道理——余生漫长，顾青舟只管将你捧在掌心，岁岁年年，长醉不醒。' },
+      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（轻吻你的发顶，笑声低沉温醇）傻丫头，哪有让你挡风波的道理——余生漫长，顾青舟只管将你捧在掌心，岁岁年年，长醉不醒。' },
       { speaker: 'narrator', text: '【真结局 · 顾青舟线达成：醉月桂香共余生】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁顾青舟专属绘卷，可读取“决战前夜”存档体验其他路线！' }
     ]
   },

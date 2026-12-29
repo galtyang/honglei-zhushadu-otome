@@ -1,19 +1,38 @@
 /**
- * 国风五声音阶（宫商角徵羽）Web Audio 轻量合成音效与配乐模块
+ * 多声部国风实时编曲与音效引擎（古筝拨弦 + 箫韵垫底 + 战鼓脉冲）
+ * 支持 BGM 与 SFX 独立音量控制
  */
 
 class GuofengAudio {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.bgmVolume = 0.65; // 0..1
+    this.sfxVolume = 0.80; // 0..1
     this.bgmTimer = null;
     this.bgmMode = 'town';
     this.stepIndex = 0;
 
-    this.scales = {
-      town:    [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66, 392.00, 329.63],
-      romance: [329.63, 392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00, 329.63, 293.66, 329.63, 440.00],
-      battle:  [220.00, 261.63, 329.63, 293.66, 392.00, 440.00, 329.63, 523.25, 440.00, 392.00, 329.63, 293.66]
+    // 经典五声音阶多小节旋律（宫商角徵羽）
+    this.melodies = {
+      town: [
+        329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66,
+        261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63, 0
+      ],
+      romance: [
+        392.00, 440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00,
+        392.00, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 0
+      ],
+      battle: [
+        220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66,
+        220.00, 329.63, 440.00, 523.25, 440.00, 392.00, 329.63, 261.63
+      ]
+    };
+
+    this.bassLine = {
+      town:    [130.81, 0, 196.00, 0, 146.83, 0, 164.81, 0],
+      romance: [164.81, 0, 220.00, 0, 196.00, 0, 146.83, 0],
+      battle:  [110.00, 110.00, 130.81, 0, 146.83, 146.83, 164.81, 0]
     };
   }
 
@@ -25,6 +44,11 @@ class GuofengAudio {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+  }
+
+  setVolumes(bgmVol, sfxVol) {
+    this.bgmVolume = Math.max(0, Math.min(1, bgmVol));
+    this.sfxVolume = Math.max(0, Math.min(1, sfxVol));
   }
 
   toggle() {
@@ -39,8 +63,11 @@ class GuofengAudio {
     return this.enabled;
   }
 
-  pluck(freq, duration = 0.75, volume = 0.055, type = 'triangle') {
-    if (!this.enabled) return;
+  /** 古筝泛音拨弦 */
+  pluck(freq, duration = 0.85, volume = 0.05, type = 'triangle', isSfx = false) {
+    if (!this.enabled || !freq) return;
+    const scale = isSfx ? this.sfxVolume : this.bgmVolume;
+    if (scale <= 0.005) return;
     this.init();
     if (!this.ctx) return;
 
@@ -50,28 +77,88 @@ class GuofengAudio {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
 
+    const peak = Math.max(0.0002, volume * scale);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
-    osc.stop(now + duration + 0.04);
+    osc.stop(now + duration + 0.05);
+  }
+
+  /** 柔音竹箫长音铺底 */
+  flutePad(freq, duration = 1.6, volume = 0.022) {
+    if (!this.enabled || !freq || this.bgmVolume <= 0.005) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const peak = volume * this.bgmVolume;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.32);
+    gain.gain.linearRampToValueAtTime(peak * 0.75, now + duration * 0.7);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  /** 战斗低频堂鼓 */
+  drumBeat(volume = 0.075) {
+    if (!this.enabled || this.bgmVolume <= 0.005) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(118, now);
+    osc.frequency.exponentialRampToValueAtTime(46, now + 0.16);
+
+    const peak = volume * this.bgmVolume;
+    gain.gain.setValueAtTime(peak, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
   }
 
   startBgm(mode = 'town') {
     this.bgmMode = mode;
     if (!this.enabled) return;
     this.stopBgm();
-    const interval = mode === 'battle' ? 420 : mode === 'romance' ? 760 : 660;
+    const interval = mode === 'battle' ? 350 : mode === 'romance' ? 680 : 580;
+
     this.bgmTimer = setInterval(() => {
       if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
-      const notes = this.scales[this.bgmMode] || this.scales.town;
-      const freq = notes[this.stepIndex % notes.length];
-      this.pluck(freq, mode === 'battle' ? 0.36 : 0.9, mode === 'battle' ? 0.04 : 0.032, 'triangle');
-      if (this.stepIndex % 4 === 0) {
-        this.pluck(freq / 2, 1.1, 0.025, 'sine');
+      const mel = this.melodies[this.bgmMode] || this.melodies.town;
+      const bass = this.bassLine[this.bgmMode] || this.bassLine.town;
+
+      const mNote = mel[this.stepIndex % mel.length];
+      const bNote = bass[this.stepIndex % bass.length];
+
+      if (mNote) {
+        this.pluck(mNote, mode === 'battle' ? 0.34 : 1.05, mode === 'battle' ? 0.036 : 0.034, 'triangle', false);
+      }
+      if (bNote) {
+        this.pluck(bNote, 1.15, 0.026, 'sine', false);
+      }
+      if (mode === 'battle' && this.stepIndex % 2 === 0) {
+        this.drumBeat(this.stepIndex % 4 === 0 ? 0.08 : 0.045);
+      } else if (mode !== 'battle' && this.stepIndex % 8 === 0 && mNote) {
+        this.flutePad(mNote * 0.5, 2.2, 0.022);
       }
       this.stepIndex++;
     }, interval);
@@ -84,32 +171,41 @@ class GuofengAudio {
     }
   }
 
-  playClick() { this.pluck(523.25, 0.14, 0.06, 'sine'); }
+  playClick() { this.pluck(523.25, 0.12, 0.055, 'sine', true); }
+
+  playHover() { this.pluck(659.25, 0.07, 0.02, 'sine', true); }
 
   playLove() {
-    this.pluck(523.25, 0.25, 0.07, 'sine');
-    setTimeout(() => this.pluck(659.25, 0.35, 0.07, 'sine'), 90);
-    setTimeout(() => this.pluck(783.99, 0.5, 0.065, 'triangle'), 180);
+    this.pluck(523.25, 0.26, 0.065, 'sine', true);
+    setTimeout(() => this.pluck(659.25, 0.36, 0.065, 'sine', true), 90);
+    setTimeout(() => this.pluck(783.99, 0.55, 0.06, 'triangle', true), 180);
   }
 
-  playHit() { this.pluck(146.83, 0.18, 0.10, 'sawtooth'); }
+  playHit() {
+    this.pluck(146.83, 0.16, 0.095, 'sawtooth', true);
+    setTimeout(() => this.pluck(98.00, 0.18, 0.07, 'triangle', true), 30);
+  }
 
   playCombo(comboCount) {
     const base = [392.00, 440.00, 523.25, 587.33, 659.25];
     const idx = Math.min(base.length - 1, Math.max(0, comboCount - 1));
-    this.pluck(base[idx], 0.32, 0.09, 'triangle');
-    setTimeout(() => this.pluck(base[idx] * 1.25, 0.42, 0.08, 'sine'), 75);
+    this.pluck(base[idx], 0.34, 0.09, 'triangle', true);
+    setTimeout(() => this.pluck(base[idx] * 1.25, 0.44, 0.085, 'sine', true), 70);
+    if (comboCount >= 3) {
+      setTimeout(() => this.pluck(base[idx] * 1.5, 0.52, 0.075, 'triangle', true), 140);
+    }
   }
 
   playHeal() {
-    this.pluck(440.00, 0.3, 0.06, 'sine');
-    setTimeout(() => this.pluck(587.33, 0.42, 0.06, 'sine'), 100);
+    this.pluck(440.00, 0.32, 0.058, 'sine', true);
+    setTimeout(() => this.pluck(587.33, 0.44, 0.058, 'sine', true), 95);
+    setTimeout(() => this.pluck(880.00, 0.52, 0.042, 'sine', true), 190);
   }
 
   playLevelUp() {
     const chord = [261.63, 329.63, 392.00, 523.25, 659.25];
     chord.forEach((f, i) => {
-      setTimeout(() => this.pluck(f, 0.6, 0.075, 'triangle'), i * 85);
+      setTimeout(() => this.pluck(f, 0.65, 0.075, 'triangle', true), i * 80);
     });
   }
 }

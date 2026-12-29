@@ -1,5 +1,5 @@
 /**
- * 章节配置、百晓万事坊委托清单与敌方阵容配置（五姓五派独立设定）
+ * 章节配置、百晓万事坊委托清单与高清厚涂敌方立绘配置
  */
 
 export const CHAPTERS = {
@@ -13,40 +13,47 @@ export const CHAPTERS = {
 export const ENEMY_TEMPLATES = {
   bandit: {
     id: 'bandit', name: '官道悍匪', emblem: '匪', element: 'earth',
+    sprite: 'assets/images/enemy_bandit.png',
     maxHp: 90, atk: 20, mag: 8, def: 8, spd: 15, exp: 32, gold: 45
   },
   bandit_chief: {
     id: 'bandit_chief', name: '黑风寨头目', emblem: '煞', element: 'fire',
+    sprite: 'assets/images/enemy_bandit.png', aura: 'crimson',
     maxHp: 155, atk: 27, mag: 12, def: 12, spd: 18, exp: 55, gold: 95
   },
   river_wraith: {
     id: 'river_wraith', name: '河滩水魅', emblem: '魅', element: 'water',
+    sprite: 'assets/images/enemy_wraith.png',
     maxHp: 115, atk: 18, mag: 24, def: 10, spd: 19, exp: 42, gold: 65, usesMagic: true
   },
   xuan_scout: {
-    id: 'xuan_scout', name: '玄煞斥候', emblem: '玄', element: 'wood',
+    id: 'xuan_scout', name: '玄煞暗影斥候', emblem: '玄', element: 'wood',
+    sprite: 'assets/images/enemy_general.png',
     maxHp: 150, atk: 29, mag: 20, def: 13, spd: 21, exp: 60, gold: 90
   },
   xuan_puppet: {
     id: 'xuan_puppet', name: '傀儡剑客·霜刃', emblem: '剑', element: 'none',
+    sprite: 'assets/images/char_shuangren.png', corrupted: true,
     maxHp: 240, atk: 34, mag: 12, def: 16, spd: 24, exp: 95, gold: 160
   },
   xuan_general: {
     id: 'xuan_general', name: '玄煞黑袍长老', emblem: '冥', element: 'metal',
+    sprite: 'assets/images/enemy_general.png', aura: 'crimson',
     maxHp: 320, atk: 36, mag: 38, def: 18, spd: 20, exp: 130, gold: 240, usesMagic: true
   },
   giant_serpent: {
-    id: 'giant_serpent', name: '赤鳞妖蟒', emblem: '蟒', element: 'fire',
+    id: 'giant_serpent', name: '沧海幽魅之主', emblem: '魅', element: 'water',
+    sprite: 'assets/images/enemy_wraith.png', aura: 'crimson',
     maxHp: 370, atk: 44, mag: 30, def: 20, spd: 17, exp: 160, gold: 280
   },
   flame_emperor: {
     id: 'flame_emperor', name: '玄煞焰帝·残魂', emblem: '帝', element: 'fire',
+    sprite: 'assets/images/enemy_boss.png', aura: 'boss',
     maxHp: 620, atk: 52, mag: 48, def: 24, spd: 22, exp: 300, gold: 800, usesMagic: true, isBoss: true
   }
 };
 
 export const QUESTS = [
-  // ===== 第一章 =====
   {
     id: 'q_repeat_bandit',
     chapter: 1,
@@ -56,8 +63,8 @@ export const QUESTS = [
     title: '【日常】清剿官道山匪',
     client: '朱砂渡捕快',
     rewardGold: 130,
-    desc: '官道常有流寇剪径，可随时接取练手、积攒银两与经验倒计。',
-    bg: 'assets/images/bg_town.jpg',
+    desc: '官道常有流寇剪径，可随时接取练手、积攒银两与历练经验（经验归零后回归云客栈投宿升级）。',
+    bg: 'assets/images/bg_escort.jpg',
     enemies: ['bandit', 'bandit']
   },
   {
@@ -87,7 +94,7 @@ export const QUESTS = [
     desc: '雇主重金悬赏失窃的传家宝剑！请牢记剑名【青霜剑】——带回真剑可获 600 两额外赏金！',
     preScene: 'q_ch1_sword_pre',
     postScene: 'q_ch1_sword_post',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_escort.jpg',
     enemies: ['bandit', 'bandit_chief']
   },
   {
@@ -104,8 +111,6 @@ export const QUESTS = [
     bg: 'assets/images/bg_pier_night.jpg',
     enemies: ['xuan_scout', 'xuan_puppet']
   },
-
-  // ===== 第二章 =====
   {
     id: 'q_repeat_wraith',
     chapter: 2,
@@ -148,8 +153,6 @@ export const QUESTS = [
     bg: 'assets/images/bg_astrology.jpg',
     enemies: ['xuan_scout', 'xuan_general', 'xuan_scout']
   },
-
-  // ===== 第三章 =====
   {
     id: 'q_ch3_pearl',
     chapter: 3,
@@ -176,7 +179,7 @@ export const QUESTS = [
     desc: '风流狡黠的情报公子柳香郁开价 500 两银子——若舍不得花钱而答应“陪饮抵债”，小心惹得五位男主集体醋意翻天！',
     preScene: 'q_ch3_intel_pre',
     postScene: 'q_ch3_intel_post',
-    bg: 'assets/images/bg_inn.jpg',
+    bg: 'assets/images/bg_winery.jpg',
     enemies: ['xuan_general', 'xuan_scout']
   },
   {

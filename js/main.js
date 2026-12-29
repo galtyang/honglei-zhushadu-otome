@@ -1,8 +1,10 @@
 /**
- * 《红泪 · 朱砂渡（红颜侠女篇）》乙女版主流程控制器
+ * 《红泪 · 朱砂渡（红颜侠女篇）》商业级主流程控制器
+ * 新增：水墨转场幕布、标题 3D 视差、双层景深枫叶+流萤粒子、
+ * 工笔全景大地图悬牌渲染、君子录多阶羁绊与解锁式秘闻、偏好设置面板
  */
 
-import { CHARACTER_TEMPLATES, ELEMENTS, GALLERY_ITEMS, LOVE_INTEREST_IDS, SKILLS, TOWN_LOCATIONS } from './data/characters.js';
+import { CHARACTER_TEMPLATES, ELEMENTS, GALLERY_ITEMS, LOVE_INTEREST_IDS, SKILLS, TOWN_LOCATIONS, getBondRank } from './data/characters.js';
 import { ITEMS, SHOP_STOCK } from './data/items.js';
 import { CHAPTERS, QUESTS } from './data/quests.js';
 import { STORY_SCENES } from './data/story.js';
@@ -30,10 +32,15 @@ import { DialogueEngine } from './engine/dialogue.js';
 import { BattleEngine } from './engine/battle.js';
 import { audio } from './engine/audio.js';
 
+const SETTINGS_KEY = 'honglei_otome_settings_v1';
+
 class GameApp {
   constructor() {
     this.state = createInitialState();
     this.currentScreen = 'title';
+    this.isTransitioning = false;
+    this.settings = this.loadSettings();
+    audio.setVolumes(this.settings.bgmVolume, this.settings.sfxVolume);
 
     this.screens = {
       title: document.getElementById('screen-title'),
@@ -42,6 +49,7 @@ class GameApp {
       battle: document.getElementById('screen-battle')
     };
 
+    this.curtain = document.getElementById('scene-curtain');
     this.modalOverlay = document.getElementById('modal-overlay');
     this.modalTitle = document.getElementById('modal-title');
     this.modalBody = document.getElementById('modal-body');
@@ -49,9 +57,11 @@ class GameApp {
 
     this.dialogue = new DialogueEngine({
       getState: () => this.state,
+      getSettings: () => this.settings,
       showToast: (msg, type) => this.showToast(msg, type),
       openLog: () => this.openDialogueLogModal(),
-      openSave: () => this.openSaveLoadModal('save')
+      openSave: () => this.openSaveLoadModal('save'),
+      openSettings: () => this.openSettingsModal()
     });
 
     this.battle = new BattleEngine({
@@ -60,8 +70,26 @@ class GameApp {
     });
 
     this.bindGlobalEvents();
-    this.initPetals();
+    this.initTitleParallax();
+    this.initPetalsAndFireflies();
     this.refreshTitleButtons();
+  }
+
+  loadSettings() {
+    const defaults = { textSpeed: 22, autoDelay: 1700, bgmVolume: 0.65, sfxVolume: 0.80 };
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return defaults;
+      return { ...defaults, ...JSON.parse(raw) };
+    } catch {
+      return defaults;
+    }
+  }
+
+  saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+    } catch { /* ignore */ }
   }
 
   bindGlobalEvents() {
@@ -83,19 +111,23 @@ class GameApp {
       this.openGalleryModal();
     });
 
-    const toggleAudioHandler = () => {
+    document.getElementById('btn-open-settings-title').addEventListener('click', () => {
+      audio.init();
+      audio.playClick();
+      this.openSettingsModal();
+    });
+
+    document.getElementById('btn-toggle-audio-town').addEventListener('click', () => {
       const on = audio.toggle();
-      document.getElementById('audio-label-title').textContent = on ? '开启' : '静音';
       document.getElementById('btn-toggle-audio-town').textContent = on ? '♪' : '🔇';
-    };
-    document.getElementById('btn-toggle-audio-title').addEventListener('click', toggleAudioHandler);
-    document.getElementById('btn-toggle-audio-town').addEventListener('click', toggleAudioHandler);
+    });
 
     document.getElementById('btn-open-party').addEventListener('click', () => { audio.playClick(); this.openPartyModal(); });
     document.getElementById('btn-open-bag').addEventListener('click', () => { audio.playClick(); this.openBagModal(); });
     document.getElementById('btn-open-affinity').addEventListener('click', () => { audio.playClick(); this.openAffinityModal(); });
     document.getElementById('btn-open-gallery').addEventListener('click', () => { audio.playClick(); this.openGalleryModal(); });
     document.getElementById('btn-open-save').addEventListener('click', () => { audio.playClick(); this.openSaveLoadModal('both'); });
+    document.getElementById('btn-open-settings-town').addEventListener('click', () => { audio.playClick(); this.openSettingsModal(); });
     document.getElementById('hud-levelup-alert').addEventListener('click', () => { audio.playClick(); this.openInnModal(); });
 
     document.getElementById('modal-close').addEventListener('click', () => { audio.playClick(); this.closeModal(); });
@@ -104,21 +136,70 @@ class GameApp {
     });
   }
 
+  /** 标题页分层 3D 鼠标视差（桌面端背景与五层立绘形成真实空气透视） */
+  initTitleParallax() {
+    const titleBg = document.getElementById('title-bg');
+    const sprites = document.querySelectorAll('#title-heroine-strip .strip-sprite');
+    if (!titleBg) return;
+
+    document.addEventListener('mousemove', (e) => {
+      if (this.currentScreen !== 'title' || window.innerWidth <= 768) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;  // -1..1
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      titleBg.style.transform = `translate3d(${(-nx * 24).toFixed(1)}px, ${(-ny * 12).toFixed(1)}px, 0) scale(1.06)`;
+      sprites.forEach(sp => {
+        const depth = parseFloat(sp.dataset.depth || '1');
+        sp.style.transform = `translate3d(${(nx * 20 * depth).toFixed(1)}px, ${(ny * 6 * depth).toFixed(1)}px, 0)`;
+      });
+    });
+  }
+
   refreshTitleButtons() {
     document.getElementById('btn-continue-game').disabled = !hasAnySave();
   }
 
-  switchScreen(name) {
-    this.currentScreen = name;
-    Object.entries(this.screens).forEach(([k, el]) => {
-      el.classList.toggle('active', k === name);
-    });
-    if (name === 'battle') audio.startBgm('battle');
-    else if (name === 'dialogue') audio.startBgm('romance');
-    else if (name === 'town') audio.startBgm('town');
+  /** 带水墨黑幕柔和过渡的场景切换（含防连点锁、水平滚动归零与黑幕中点回调） */
+  switchScreen(name, instant = false, onMidpoint = null) {
+    if (this.isTransitioning && !instant) return false;
+
+    const applySwitch = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
+      this.currentScreen = name;
+      Object.entries(this.screens).forEach(([k, el]) => {
+        el.classList.toggle('active', k === name);
+      });
+      if (name === 'battle') audio.startBgm('battle');
+      else if (name === 'dialogue') audio.startBgm('romance');
+      else if (name === 'town') audio.startBgm('town');
+      if (onMidpoint) onMidpoint();
+    };
+
+    if (instant || !this.curtain || this.currentScreen === name) {
+      applySwitch();
+      return true;
+    }
+
+    this.isTransitioning = true;
+    this.curtain.classList.add('show');
+    setTimeout(() => {
+      applySwitch();
+      requestAnimationFrame(() => {
+        this.curtain.classList.remove('show');
+        setTimeout(() => {
+          this.isTransitioning = false;
+        }, 240);
+      });
+    }, 220);
+    return true;
   }
 
   showToast(message, type = 'default') {
+    // 最多保留 2 条提示，避免连续提示在手机小屏堆叠遮挡
+    while (this.toastContainer.children.length >= 2) {
+      this.toastContainer.firstElementChild.remove();
+    }
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = message;
@@ -127,7 +208,7 @@ class GameApp {
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.35s ease';
       setTimeout(() => el.remove(), 380);
-    }, 3000);
+    }, 2800);
   }
 
   openModal(title, htmlOrBuilder) {
@@ -143,19 +224,22 @@ class GameApp {
   }
 
   startNewGame() {
+    if (this.isTransitioning) return;
     this.state = createInitialState();
-    this.switchScreen('dialogue');
-    this.dialogue.playScene(STORY_SCENES.prologue, () => {
-      this.state.chapter = 1;
-      this.enterTown();
-      this.showToast('第一章开启！可逛逛朱砂渡寻访心仪之人，或往【百晓万事坊】接取委托。', 'gold');
+    this.switchScreen('dialogue', false, () => {
+      this.dialogue.playScene(STORY_SCENES.prologue, () => {
+        this.state.chapter = 1;
+        this.enterTown();
+        this.showToast('第一章开启！轻触工笔地图上的七处江湖地标即可寻访或接取委托。', 'gold');
+      });
     });
   }
 
   enterTown() {
-    this.switchScreen('town');
-    this.renderTownHUD();
-    this.renderTownMap();
+    this.switchScreen('town', false, () => {
+      this.renderTownHUD();
+      this.renderTownMap();
+    });
   }
 
   renderTownHUD() {
@@ -200,11 +284,12 @@ class GameApp {
       case 'winery':     return ['qingzhou'];
       case 'apothecary': return ['suheng'];
       case 'astrology':  return ch >= 1 ? ['xuanlan'] : [];
-      case 'pier':       return ch >= 2 ? ['shuangren'] : ['qingzhou'];
+      case 'pier':       return ch >= 2 ? ['shuangren'] : [];
       default:           return [];
     }
   }
 
+  /** 渲染工笔全景大地图上的 7 处朱砂悬牌锚点 */
   renderTownMap() {
     const layer = document.getElementById('town-nodes-layer');
     layer.innerHTML = '';
@@ -213,6 +298,9 @@ class GameApp {
     TOWN_LOCATIONS.forEach(loc => {
       const node = document.createElement('button');
       node.className = 'map-node';
+      if (loc.y >= 72) node.classList.add('tooltip-top');
+      if (loc.x <= 22) node.classList.add('tooltip-left');
+      if (loc.x >= 78) node.classList.add('tooltip-right');
       node.style.left = `${loc.x}%`;
       node.style.top = `${loc.y}%`;
 
@@ -222,16 +310,18 @@ class GameApp {
         node.classList.add('has-event');
         badgeHtml = '<span class="node-badge gold">可升级</span>';
       } else if (loc.id === 'guild') {
-        const avail = this.getAvailableQuests().filter(q => !q.repeatable).length;
+        const avail = this.getAvailableQuests().length;
         if (avail > 0) {
           node.classList.add('has-event');
           badgeHtml = `<span class="node-badge">${avail} 项委托</span>`;
         }
+      } else if (loc.id === 'pier' && this.state.chapter < 2) {
+        badgeHtml = '<span class="node-badge gold">夜游</span>';
       } else if (chars.length > 0) {
         const hasUnseen = chars.some(cid => (this.state.visitCounts[cid] || 0) < 2);
         if (hasUnseen) {
           node.classList.add('has-event');
-          badgeHtml = '<span class="node-badge">心事可寻</span>';
+          badgeHtml = '<span class="node-badge">心事</span>';
         }
       }
 
@@ -242,16 +332,23 @@ class GameApp {
           }).join('')}</div>`
         : '';
 
+      let tooltipText = loc.sub;
+      if (loc.id === 'pier' && this.state.chapter < 2) {
+        tooltipText = '南湖红灯画舫码头 · 晚风习习，常闻神秘黑衣剑客出没踪迹（第二章起楚霜刃驻守）';
+      }
+
       node.innerHTML = `
-        <div class="map-node-header">
+        <div class="map-pin-plaque">
+          <span class="pin-seal-dot"></span>
           <span class="map-node-name">${loc.name}</span>
           ${badgeHtml}
         </div>
-        <div class="map-node-sub">${loc.sub}</div>
         ${avatarsHtml}
+        <div class="map-node-tooltip">${tooltipText}</div>
       `;
 
       node.addEventListener('click', () => {
+        if (this.isTransitioning) return;
         audio.playClick();
         this.handleLocationClick(loc);
       });
@@ -266,6 +363,20 @@ class GameApp {
 
     const chars = this.getLocationCharacters(loc.id);
     if (chars.length === 0) {
+      if (loc.id === 'pier') {
+        const pierScene = {
+          loc: '青莲古渡口 · 暮色初探',
+          bg: loc.bg,
+          lines: [
+            { speaker: 'narrator', sprites: ['jinli'], text: '青莲古渡红灯初上，湖面薄雾轻笼。渡口老船夫压低声音说，近来常有一位背负寒铁长剑的漠北孤客在此徘徊，神色恍惚似受秘术所困。' },
+            { speaker: 'jinli', sprites: ['jinli'], text: '（轻按腰间赤泪古玉）漠北孤鸿剑客……待百晓万事坊那头城防安顿好，一定要查明他的来历，不能让玄煞族再害无辜之人！' }
+          ]
+        };
+        this.switchScreen('dialogue', false, () => {
+          this.dialogue.playScene(pierScene, () => this.enterTown());
+        });
+        return;
+      }
       this.showToast(`${loc.name}此刻静悄悄的，不妨晚些再来。`);
       return;
     }
@@ -313,6 +424,7 @@ class GameApp {
   }
 
   visitCharacter(targetId, loc) {
+    if (this.isTransitioning) return;
     const count = this.state.visitCounts[targetId] || 0;
     const tpl = CHARACTER_TEMPLATES[targetId];
     this.state.visitCounts[targetId] = count + 1;
@@ -320,8 +432,9 @@ class GameApp {
 
     const sceneKey = count === 0 ? `visit_${targetId}_1` : count === 1 ? `visit_${targetId}_2` : null;
     if (sceneKey && STORY_SCENES[sceneKey]) {
-      this.switchScreen('dialogue');
-      this.dialogue.playScene(STORY_SCENES[sceneKey], () => this.enterTown());
+      this.switchScreen('dialogue', false, () => {
+        this.dialogue.playScene(STORY_SCENES[sceneKey], () => this.enterTown());
+      });
       return;
     }
 
@@ -355,17 +468,18 @@ class GameApp {
       loc: `${loc.name} · 闲叙`,
       bg: loc.bg,
       lines: [
-        { speaker: targetId, sprites: ['jinli', targetId], text: line },
+        { speaker: targetId, sprites: ['jinli', targetId], fx: 'blush', text: line },
         { speaker: 'narrator', sprites: ['jinli', targetId], text: `你与${tpl.name}度过了一段轻松融洽的时光，彼此情意更深了一分。` }
       ]
     };
 
-    this.switchScreen('dialogue');
-    this.dialogue.playScene(dynamicScene, () => {
-      changeAffinity(this.state, targetId, 4);
-      audio.playLove();
-      this.showToast(`${tpl.name} 好感度 +4 ♥`, 'love');
-      this.enterTown();
+    this.switchScreen('dialogue', false, () => {
+      this.dialogue.playScene(dynamicScene, () => {
+        changeAffinity(this.state, targetId, 4);
+        audio.playLove();
+        this.showToast(`${tpl.name} 好感度 +4 ♥`, 'love');
+        this.enterTown();
+      });
     });
   }
 
@@ -391,7 +505,7 @@ class GameApp {
             <button id="btn-inn-free-rest" class="action-btn secondary">厢房微憩（免费回满状态，不耗银）</button>
           </div>
         </div>
-        <h3 style="font-family:var(--font-serif);font-size:15px;color:var(--gold);margin-bottom:10px">全员经验倒计一览</h3>
+        <h3 style="font-family:var(--font-serif);font-size:15px;color:var(--gold-bright);margin-bottom:10px">全员经验倒计一览</h3>
         <div class="card-grid" id="inn-party-grid"></div>
       `;
 
@@ -465,7 +579,7 @@ class GameApp {
       if (activeTab === 'quests') {
         const list = this.getAvailableQuests();
         const grid = document.createElement('div');
-        grid.className = 'card-grid';
+        grid.className = 'card-grid two-col';
         list.forEach(q => {
           const card = document.createElement('div');
           card.className = `panel-card ${q.isChapterEnd ? 'highlight' : ''}`;
@@ -532,67 +646,71 @@ class GameApp {
   }
 
   runQuest(quest) {
+    if (this.isTransitioning) return;
     const startFight = () => {
-      this.switchScreen('battle');
-      this.battle.startBattle(quest, (res) => {
-        if (!res.won) {
-          this.showToast('此战暂且受挫，众人已退回客栈休整，强化后再战！');
-          this.enterTown();
-          return;
-        }
-
-        const finalizeQuest = () => {
-          if (!quest.repeatable && !this.state.completedQuests.includes(quest.id)) {
-            this.state.completedQuests.push(quest.id);
-          }
-
-          let totalReward = quest.rewardGold || 0;
-          const perfectFlag = `${quest.id}_perfect`;
-          const gotBonus = quest.bonusGold && this.state.flags[perfectFlag];
-          if (gotBonus) totalReward += quest.bonusGold;
-
-          if (totalReward > 0) {
-            this.state.gold += totalReward;
-            this.showToast(
-              gotBonus
-                ? `🎉 完美达成委托！获基础报酬与额外赏金共 ${totalReward} 两！`
-                : `委托完成！获得报酬 ${totalReward} 两。`,
-              'gold'
-            );
-          }
-
-          advanceTime(this.state);
-
-          if (quest.id === 'q_ch1_end') {
-            recruitMember(this.state, 'shuangren');
-            this.state.chapter = 2;
-            this.showToast('★ 冷面剑客【楚霜刃】正式加入队伍！', 'gold');
-          } else if (quest.id === 'q_ch2_end') {
-            recruitMember(this.state, 'xuanlan');
-            this.state.chapter = 3;
-            this.showToast('★ 清冷天才【谢玄澜】正式加入队伍！完整五连击解锁！', 'gold');
-          }
-
-          if (quest.postScene === 'ending_dispatcher') {
-            this.playFinalEnding();
+      this.switchScreen('battle', false, () => {
+        this.battle.startBattle(quest, (res) => {
+          if (!res.won) {
+            this.showToast('此战暂且受挫，众人已退回客栈休整，强化后再战！');
+            this.enterTown();
             return;
           }
 
-          this.enterTown();
-        };
+          const finalizeQuest = () => {
+            if (!quest.repeatable && !this.state.completedQuests.includes(quest.id)) {
+              this.state.completedQuests.push(quest.id);
+            }
 
-        if (quest.postScene && quest.postScene !== 'ending_dispatcher' && STORY_SCENES[quest.postScene]) {
-          this.switchScreen('dialogue');
-          this.dialogue.playScene(STORY_SCENES[quest.postScene], finalizeQuest);
-        } else {
-          finalizeQuest();
-        }
+            let totalReward = quest.rewardGold || 0;
+            const perfectFlag = `${quest.id}_perfect`;
+            const gotBonus = quest.bonusGold && this.state.flags[perfectFlag];
+            if (gotBonus) totalReward += quest.bonusGold;
+
+            if (totalReward > 0) {
+              this.state.gold += totalReward;
+              this.showToast(
+                gotBonus
+                  ? `🎉 完美达成委托！获基础报酬与额外赏金共 ${totalReward} 两！`
+                  : `委托完成！获得报酬 ${totalReward} 两。`,
+                'gold'
+              );
+            }
+
+            advanceTime(this.state);
+
+            if (quest.id === 'q_ch1_end') {
+              recruitMember(this.state, 'shuangren');
+              this.state.chapter = 2;
+              this.showToast('★ 冷面剑客【楚霜刃】正式加入队伍！', 'gold');
+            } else if (quest.id === 'q_ch2_end') {
+              recruitMember(this.state, 'xuanlan');
+              this.state.chapter = 3;
+              this.showToast('★ 清冷天才【谢玄澜】正式加入队伍！完整五连击解锁！', 'gold');
+            }
+
+            if (quest.postScene === 'ending_dispatcher') {
+              this.playFinalEnding();
+              return;
+            }
+
+            this.enterTown();
+          };
+
+          if (quest.postScene && quest.postScene !== 'ending_dispatcher' && STORY_SCENES[quest.postScene]) {
+            this.switchScreen('dialogue', false, () => {
+              this.dialogue.playScene(STORY_SCENES[quest.postScene], finalizeQuest);
+            });
+          } else {
+            finalizeQuest();
+          }
+        });
       });
     };
 
     if (quest.preScene && STORY_SCENES[quest.preScene]) {
-      this.switchScreen('dialogue');
-      this.dialogue.playScene(STORY_SCENES[quest.preScene], startFight);
+      this.switchScreen('dialogue', false, () => {
+        this.dialogue.playScene(STORY_SCENES[quest.preScene], startFight);
+      });
     } else {
       startFight();
     }
@@ -606,11 +724,12 @@ class GameApp {
       sceneKey = `ending_${chosen}`;
     }
 
-    this.switchScreen('dialogue');
-    this.dialogue.playScene(STORY_SCENES[sceneKey], () => {
-      this.refreshTitleButtons();
-      this.switchScreen('title');
-      this.showToast('恭喜通关《红泪 · 朱砂渡（红颜侠女篇）》！已解锁专属绘卷，欢迎在画廊鉴赏！', 'love');
+    this.switchScreen('dialogue', false, () => {
+      this.dialogue.playScene(STORY_SCENES[sceneKey], () => {
+        this.refreshTitleButtons();
+        this.switchScreen('title');
+        this.showToast('恭喜通关《红泪 · 朱砂渡（红颜侠女篇）》！已解锁专属绘卷，欢迎在画廊鉴赏！', 'love');
+      });
     });
   }
 
@@ -699,7 +818,7 @@ class GameApp {
             </div>
           `;
         } else if (item.category === 'gift') {
-          actionHtml = '<div class="card-meta">请前往【君子录】赠予心仪的公子或大叔。</div>';
+          actionHtml = '<div class="card-meta">请前往【君子录】赠予心仪之人。</div>';
         } else {
           actionHtml = '<div class="card-meta">可在战斗中的【丹药符箓】指令里使用。</div>';
         }
@@ -735,26 +854,33 @@ class GameApp {
     });
   }
 
+  /** 君子录：含羁绊等阶、赠礼与解锁式个人秘闻 */
   openAffinityModal() {
-    this.openModal('君子录 · 心动好感与赠礼', (body) => {
+    this.openModal('君子录 · 羁绊传闻与赠礼', (body) => {
       const gifts = Object.entries(this.state.inventory)
         .filter(([id, c]) => c > 0 && ITEMS[id]?.category === 'gift');
 
       const tip = document.createElement('p');
       tip.className = 'card-desc';
       tip.style.marginBottom = '14px';
-      tip.textContent = '平时多去城中拜访或赠送珍品提升好感；决战前夜选择心仪之人且好感达到 30 以上，即可携手步入专属恋爱结局！';
+      tip.textContent = '提升好感度可逐条解锁每位男主不为人知的【个人秘闻】；决战前夜选择心仪之人且好感达到 30 以上，即可携手步入专属恋爱结局！';
       body.appendChild(tip);
 
       const grid = document.createElement('div');
-      grid.className = 'card-grid';
+      grid.className = 'card-grid two-col';
 
       LOVE_INTEREST_IDS.forEach(tid => {
         const tpl = CHARACTER_TEMPLATES[tid];
         const aff = this.state.affinity[tid] || 0;
-        const heartsCount = Math.min(5, Math.floor(aff / 18));
+        const bond = getBondRank(aff);
+        const heartsCount = bond.hearts;
         const hearts = '♥'.repeat(heartsCount) + '♡'.repeat(5 - heartsCount);
         const joined = this.state.partyIds.includes(tid);
+
+        const secretsHtml = (tpl.secrets || []).map(sec => {
+          const unlocked = aff >= sec.req;
+          return `<div class="secret-line ${unlocked ? '' : 'locked'}">${unlocked ? sec.text : `🔒 好感达到 ${sec.req} 解锁个人秘闻`}</div>`;
+        }).join('');
 
         const giftCtrl = gifts.length > 0
           ? `<div style="display:flex;gap:6px;margin-top:8px">
@@ -768,18 +894,28 @@ class GameApp {
         const card = document.createElement('div');
         card.className = 'heroine-card';
         card.innerHTML = `
-          <img src="${tpl.sprite}" alt="${tpl.name}" />
-          <div>
-            <div class="card-title-row">
-              <span class="card-title">${tpl.name}</span>
-              <span>
-                <span class="age-tag">${tpl.age}</span>
-                <span class="el-tag ${ELEMENTS[tpl.element].css}">${ELEMENTS[tpl.element].name}</span>
-              </span>
+          <div class="heroine-card-top">
+            <img src="${tpl.sprite}" alt="${tpl.name}" />
+            <div class="heroine-card-head">
+              <div class="card-title-row">
+                <span class="card-title">${tpl.name}</span>
+                <span>
+                  <span class="age-tag">${tpl.age}</span>
+                  <span class="el-tag ${ELEMENTS[tpl.element].css}">${ELEMENTS[tpl.element].name}</span>
+                </span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap">
+                <span class="bond-rank-pill">${bond.label}</span>
+                <span class="hearts-bar" title="好感度 ${aff}/100">${hearts} <span style="font-size:12px;color:var(--gold-bright)">${aff}</span></span>
+              </div>
+              <p class="card-desc" style="margin-top:6px">${tpl.bio}</p>
             </div>
-            <div class="hearts-bar" title="好感度 ${aff}/100">${hearts} <span style="font-size:12px;color:var(--gold)">${aff}</span></div>
-            <p class="card-desc" style="margin-top:4px">${tpl.bio}</p>
-            <div class="card-meta" style="margin-top:4px">${joined ? '● 已同行入队' : '○ 尚未入队'}</div>
+          </div>
+          <div class="heroine-card-bottom">
+            <div class="secrets-box">${secretsHtml}</div>
+            <div class="heroine-card-foot">
+              <span class="card-meta">${joined ? '● 已同行入队' : '○ 尚未入队'}</span>
+            </div>
             ${giftCtrl}
           </div>
         `;
@@ -801,6 +937,88 @@ class GameApp {
       });
 
       body.appendChild(grid);
+    });
+  }
+
+  /** 专业偏好设置弹窗（文字速度、自动播放停顿、BGM 与音效独立音量） */
+  openSettingsModal() {
+    this.openModal('偏好设置 · 丝竹雅乐与阅读节奏', (body) => {
+      body.innerHTML = `
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">背景丝竹音量</div>
+            <div class="card-desc">控制古筝、箫韵与战斗堂鼓的背景配乐音量</div>
+          </div>
+          <div class="setting-ctrl">
+            <input id="set-bgm" type="range" min="0" max="100" value="${Math.round(this.settings.bgmVolume * 100)}" />
+            <span id="val-bgm" class="card-meta" style="min-width:38px">${Math.round(this.settings.bgmVolume * 100)}%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">交互与战斗音效</div>
+            <div class="card-desc">控制点击、心动好感、招式命中与连击和弦音量</div>
+          </div>
+          <div class="setting-ctrl">
+            <input id="set-sfx" type="range" min="0" max="100" value="${Math.round(this.settings.sfxVolume * 100)}" />
+            <span id="val-sfx" class="card-meta" style="min-width:38px">${Math.round(this.settings.sfxVolume * 100)}%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">文字浮现速度</div>
+            <div class="card-desc">调至最右可瞬间显示整句台词</div>
+          </div>
+          <div class="setting-ctrl">
+            <select id="set-speed" class="hud-btn">
+              <option value="36" ${this.settings.textSpeed === 36 ? 'selected' : ''}>舒缓品读</option>
+              <option value="22" ${this.settings.textSpeed === 22 ? 'selected' : ''}>标准节奏（推荐）</option>
+              <option value="10" ${this.settings.textSpeed === 10 ? 'selected' : ''}>明快疾行</option>
+              <option value="0" ${this.settings.textSpeed === 0 ? 'selected' : ''}>瞬间显示</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row" style="border-bottom:none">
+          <div>
+            <div class="setting-label">自动播放停顿</div>
+            <div class="card-desc">开启对话【自动】模式时每句停留时长</div>
+          </div>
+          <div class="setting-ctrl">
+            <select id="set-auto" class="hud-btn">
+              <option value="1200" ${this.settings.autoDelay === 1200 ? 'selected' : ''}>较快 (1.2 秒)</option>
+              <option value="1700" ${this.settings.autoDelay === 1700 ? 'selected' : ''}>适中 (1.7 秒)</option>
+              <option value="2500" ${this.settings.autoDelay === 2500 ? 'selected' : ''}>从容 (2.5 秒)</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      const bgmSlider = body.querySelector('#set-bgm');
+      const sfxSlider = body.querySelector('#set-sfx');
+      bgmSlider.addEventListener('input', () => {
+        this.settings.bgmVolume = Number(bgmSlider.value) / 100;
+        body.querySelector('#val-bgm').textContent = `${bgmSlider.value}%`;
+        audio.setVolumes(this.settings.bgmVolume, this.settings.sfxVolume);
+        this.saveSettings();
+      });
+      sfxSlider.addEventListener('input', () => {
+        this.settings.sfxVolume = Number(sfxSlider.value) / 100;
+        body.querySelector('#val-sfx').textContent = `${sfxSlider.value}%`;
+        audio.setVolumes(this.settings.bgmVolume, this.settings.sfxVolume);
+        this.saveSettings();
+      });
+      sfxSlider.addEventListener('change', () => audio.playClick());
+
+      body.querySelector('#set-speed').addEventListener('change', (e) => {
+        this.settings.textSpeed = Number(e.target.value);
+        this.saveSettings();
+        audio.playClick();
+      });
+      body.querySelector('#set-auto').addEventListener('change', (e) => {
+        this.settings.autoDelay = Number(e.target.value);
+        this.saveSettings();
+        audio.playClick();
+      });
     });
   }
 
@@ -913,14 +1131,15 @@ class GameApp {
       }
       this.state.dialogueLog.slice().reverse().forEach(entry => {
         const div = document.createElement('div');
-        div.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(212,169,89,0.18);font-family:var(--font-serif);';
-        div.innerHTML = `<strong style="color:var(--gold)">【${entry.speaker}】</strong> <span style="color:var(--paper-warm)">${entry.text}</span>`;
+        div.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(214,172,92,0.2);font-family:var(--font-serif);';
+        div.innerHTML = `<strong style="color:var(--gold-bright)">【${entry.speaker}】</strong> <span style="color:var(--paper-warm)">${entry.text}</span>`;
         body.appendChild(div);
       });
     });
   }
 
-  initPetals() {
+  /** 双层景深红枫飘瓣 + 金色流萤氛围粒子 */
+  initPetalsAndFireflies() {
     const canvas = document.getElementById('petal-canvas');
     const ctx = canvas.getContext('2d');
     const resize = () => {
@@ -930,15 +1149,24 @@ class GameApp {
     resize();
     window.addEventListener('resize', resize);
 
-    const petals = Array.from({ length: 24 }, () => ({
+    const petals = Array.from({ length: 18 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      size: 5 + Math.random() * 6,
-      vx: -0.4 - Math.random() * 0.7,
-      vy: 0.55 + Math.random() * 0.8,
+      size: 3.5 + Math.random() * 4.2,
+      vx: -0.35 - Math.random() * 0.6,
+      vy: 0.42 + Math.random() * 0.68,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.03,
-      alpha: 0.32 + Math.random() * 0.45
+      vrot: (Math.random() - 0.5) * 0.025,
+      alpha: 0.24 + Math.random() * 0.34
+    }));
+
+    const fireflies = Array.from({ length: 16 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1.5 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -0.15 - Math.random() * 0.28
     }));
 
     const loop = () => {
@@ -954,9 +1182,27 @@ class GameApp {
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
-          ctx.fillStyle = `rgba(214, 72, 62, ${p.alpha})`;
+          ctx.fillStyle = `rgba(216, 70, 58, ${p.alpha})`;
           ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, p.size, p.size * 0.46, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        fireflies.forEach(f => {
+          f.phase += 0.032;
+          f.x += f.vx + Math.sin(f.phase * 0.6) * 0.22;
+          f.y += f.vy;
+          if (f.y < -10) { f.y = canvas.height + 10; f.x = Math.random() * canvas.width; }
+          if (f.x < -10) f.x = canvas.width + 10;
+          if (f.x > canvas.width + 10) f.x = -10;
+          const glow = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.55;
+          ctx.save();
+          ctx.fillStyle = `rgba(246, 214, 132, ${glow})`;
+          ctx.shadowColor = '#f2c879';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         });

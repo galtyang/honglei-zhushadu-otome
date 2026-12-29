@@ -117,7 +117,7 @@ export const ITEMS = {
   gift_wine: {
     id: 'gift_wine', name: '十年桂花陈酿', category: 'gift', price: 260,
     affinity: 10, favoriteBonus: 8, targetHint: '顾青舟尤喜',
-    desc: '封坛十年的姑苏桂花蜜酒，醇厚绵长（熟龄大叔顾青舟最爱）。'
+    desc: '封坛十年的姑苏桂花蜜酒，醇厚绵长（醉月东家顾青舟最爱）。'
   },
   gift_teaset: {
     id: 'gift_teaset', name: '青瓷兰草茶盏', category: 'gift', price: 220,

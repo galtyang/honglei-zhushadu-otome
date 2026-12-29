@@ -1,12 +1,17 @@
 /**
- * 乙女版回合制五行相生连击战斗引擎（含终结防连点保护与飘字动画修复）
+ * 商业级回合制五行相生连击战斗引擎
+ * 特性：高清厚涂敌方立绘、60fps Canvas 五行粒子/剑气 VFX、突进打击动效、
+ * 书法风连击铭文、连击震屏与终结防连点保护
  */
 
 import { CHARACTER_TEMPLATES, ELEMENTS, SKILLS, COMBO_MULTIPLIERS } from '../data/characters.js';
 import { ENEMY_TEMPLATES } from '../data/quests.js';
 import { ITEMS } from '../data/items.js';
 import { getComputedStats, addItem, applyBattleExp } from './state.js';
+import { BattleVfx } from './vfx.js';
 import { audio } from './audio.js';
+
+const CN_NUM = { 2: '二', 3: '三', 4: '四', 5: '五' };
 
 export class BattleEngine {
   constructor(callbacks) {
@@ -22,8 +27,11 @@ export class BattleEngine {
     this.pendingFx = [];
     this.busy = false;
     this.ended = false;
+    this.vfx = new BattleVfx('battle-vfx-canvas');
 
     this.els = {
+      screen: document.getElementById('screen-battle'),
+      arena: document.getElementById('battle-arena'),
       bg: document.getElementById('battle-bg'),
       title: document.getElementById('battle-title'),
       round: document.getElementById('battle-round'),
@@ -63,7 +71,7 @@ export class BattleEngine {
     });
     this.selectedEnemyIdx = 0;
 
-    this.log('⚔ 遭遇强敌！合理利用【出手顺位】与【木→火→土→金→水→木】五行相生连击克敌制胜！', 'combo-log');
+    this.log('⚔ 遭遇强敌！按【木(青舟)→火(赤阳)→土(锦璃)→金(素衡)→水(玄澜)→木】连续集火同一目标，可触发最高五连击！', 'combo-log');
     this.startRound();
   }
 
@@ -128,7 +136,8 @@ export class BattleEngine {
       if (i === this.turnCursor) chip.classList.add('current');
       if (t.done) chip.classList.add('done');
       const el = ELEMENTS[t.element];
-      chip.innerHTML = `<strong>${t.orderNum}</strong> ${t.name} <span class="el-tag ${el.css}">${el.name}</span>`;
+      const shortName = t.name.length > 2 ? t.name.slice(0, 1) : t.name.slice(0, 1);
+      chip.innerHTML = `<strong>${t.orderNum}</strong> <span class="tl-full">${t.name}</span><span class="tl-short">${shortName}</span> <span class="el-tag ${el.css}">${el.name}</span>`;
       this.els.timeline.appendChild(chip);
     });
 
@@ -174,10 +183,11 @@ export class BattleEngine {
       else this.els.backRow.appendChild(card);
     });
 
+    // 渲染舞台化高清厚涂敌方立绘（支持多敌纵深镜像与 Boss 专属威压气场）
     this.els.enemySlots.innerHTML = '';
     this.enemies.forEach((en, idx) => {
       const card = document.createElement('div');
-      card.className = 'unit-card enemy-card';
+      card.className = `unit-card enemy-card ${en.isBoss ? 'boss-card' : ''} ${idx % 2 === 1 ? 'offset-alt' : ''}`;
       card.dataset.enemyIdx = idx;
       if (en.hp <= 0) card.classList.add('dead');
       if (idx === this.selectedEnemyIdx && en.hp > 0) card.classList.add('targeted');
@@ -186,11 +196,21 @@ export class BattleEngine {
       const hpPct = Math.max(0, Math.round((en.hp / en.maxHp) * 100));
       const el = ELEMENTS[en.element];
       const ord = en.hp > 0 ? this.getOrderNum('enemy', idx) : '×';
+      const spriteCls = [
+        'enemy-sprite-img',
+        idx % 2 === 1 ? 'mirror' : '',
+        en.isBoss ? 'is-boss' : '',
+        en.corrupted ? 'corrupted' : '',
+        en.aura === 'boss' ? 'aura-boss' : en.aura === 'crimson' ? 'aura-crimson' : ''
+      ].filter(Boolean).join(' ');
 
       card.innerHTML = `
         <span class="unit-order-badge">${ord}</span>
-        <div class="enemy-emblem">${en.emblem}</div>
-        <div class="unit-info">
+        <div class="enemy-portrait-wrap">
+          <div class="enemy-stage-halo"></div>
+          <img class="${spriteCls}" src="${en.sprite}" alt="${en.name}" />
+        </div>
+        <div class="unit-info enemy-plate">
           <div class="unit-name-row">
             <span class="unit-name">${en.name}</span>
             <span>
@@ -240,8 +260,8 @@ export class BattleEngine {
     if (cur.side === 'ally') {
       this.showPlayerCommands(cur.id);
     } else {
-      this.disableCommands('敌方正在出手…');
-      setTimeout(() => this.executeEnemyTurn(cur.idx), 520);
+      this.disableCommands('敌方正在出手…', true);
+      setTimeout(() => this.executeEnemyTurn(cur.idx), 540);
     }
   }
 
@@ -258,7 +278,7 @@ export class BattleEngine {
     const targetName = this.enemies[this.selectedEnemyIdx]?.name || '敌人';
     if (nextCombo >= 2) {
       const mult = COMBO_MULTIPLIERS[nextCombo];
-      this.els.actorHint.innerHTML = `<strong style="color:#ffe29a">🔥 攻击【${targetName}】可触发 ${nextCombo} 连击（伤害 ×${mult.toFixed(2)}）！</strong>`;
+      this.els.actorHint.innerHTML = `<strong style="color:#ffe8a3">🔥 集火【${targetName}】将触发 ${CN_NUM[nextCombo] || nextCombo}连击（伤害 ×${mult.toFixed(2)}）！</strong>`;
     } else if (tpl.element === 'none') {
       this.els.actorHint.textContent = '孤鸿剑客独立爆发（高会心），不入五行连击环。';
     } else {
@@ -333,7 +353,7 @@ export class BattleEngine {
     btnDef.textContent = '🛡 防御调息';
     btnDef.addEventListener('click', () => {
       if (this.busy || this.ended) return;
-      this.disableCommands('执行中…');
+      this.disableCommands('调息中…');
       audio.playClick();
       this.defendingIds.add(unitId);
       const st = getComputedStats(state, unitId);
@@ -358,10 +378,16 @@ export class BattleEngine {
     this.els.subDrawer.classList.remove('hidden');
   }
 
-  disableCommands(msg) {
+  disableCommands(msg, isEnemy = false) {
     this.busy = true;
     this.els.actorName.textContent = msg;
-    this.els.cmdButtons.innerHTML = '';
+    if (isEnemy) {
+      this.els.actorRole.textContent = '敌方回合';
+      this.els.actorHint.textContent = '敌阵正在伺机出招，静候应对…';
+    } else {
+      this.els.actorHint.textContent = '招式灵气流转中…';
+    }
+    this.els.cmdButtons.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
     this.els.subDrawer.classList.add('hidden');
   }
 
@@ -375,6 +401,8 @@ export class BattleEngine {
     const st = getComputedStats(state, unitId);
     u.mp = Math.max(0, u.mp - (skill.mpCost || 0));
 
+    this.pendingFx.push({ type: 'lunge', side: 'ally', idOrIdx: unitId, cls: 'lunge-right' });
+
     if (skill.type === 'heal') {
       audio.playHeal();
       const targets = skill.targetAll
@@ -386,6 +414,7 @@ export class BattleEngine {
         const amount = Math.round(st.mag * skill.power + 26);
         tu.hp = Math.min(tst.maxHp, tu.hp + amount);
         this.spawnFloat('ally', tid, `+${amount}`, 'heal');
+        this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'heal', combo: 1 });
       });
       this.log(`${tpl.name} 施展【${skill.name}】，温润灵光抚平同伴伤势！`);
       this.finishCurrentTurn();
@@ -424,9 +453,10 @@ export class BattleEngine {
       en.hp = Math.max(0, en.hp - finalDmg);
       this.shakeUnit('enemy', eIdx);
       this.spawnFloat('enemy', eIdx, `${isCrit ? '会心 ' : ''}-${finalDmg}`, comboTriggered >= 2 ? 'combo' : '');
+      this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: eIdx, element: tpl.element, combo: comboTriggered });
 
       if (comboTriggered >= 2) {
-        this.log(`🔥 【${comboTriggered}连击 ×${mult.toFixed(2)}】${tpl.name} 衔接五行施展【${skill.name}】，对 ${en.name} 造成 ${finalDmg} 点重创！`, 'combo-log');
+        this.log(`🔥 【${CN_NUM[comboTriggered] || comboTriggered}连击 ×${mult.toFixed(2)}】${tpl.name} 衔接五行施展【${skill.name}】，对 ${en.name} 造成 ${finalDmg} 点重创！`, 'combo-log');
       } else {
         this.log(`${tpl.name} 施展【${skill.name}】，对 ${en.name} 造成 ${finalDmg} 点伤害${isCrit ? '（会心！）' : ''}。`);
       }
@@ -434,7 +464,8 @@ export class BattleEngine {
 
     if (comboTriggered >= 2) {
       audio.playCombo(comboTriggered);
-      this.showComboBanner(comboTriggered, mult);
+      this.showComboBanner(comboTriggered, mult, tpl.element);
+      this.triggerScreenShake();
     } else {
       audio.playHit();
     }
@@ -457,12 +488,14 @@ export class BattleEngine {
       const tst = getComputedStats(state, tid);
       tu.hp = Math.min(tst.maxHp, tu.hp + item.value);
       this.spawnFloat('ally', tid, `+${item.value}`, 'heal');
+      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'heal', combo: 1 });
       this.log(`${tpl.name} 使用【${item.name}】，为 ${CHARACTER_TEMPLATES[tid].name} 恢复 ${item.value} 点气血。`);
     } else if (item.effect === 'heal_mp') {
       audio.playHeal();
       const u = state.units[unitId];
       const st = getComputedStats(state, unitId);
       u.mp = Math.min(st.maxMp, u.mp + item.value);
+      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: unitId, element: 'water', combo: 1 });
       this.log(`${tpl.name} 饮下【${item.name}】，恢复 ${item.value} 点真气。`);
     } else if (item.effect === 'revive') {
       audio.playHeal();
@@ -471,6 +504,7 @@ export class BattleEngine {
       const dst = getComputedStats(state, deadId);
       du.hp = Math.min(dst.maxHp, Math.max(du.hp, item.value));
       this.spawnFloat('ally', deadId, `+${item.value}`, 'heal');
+      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: deadId, element: 'heal', combo: 2 });
       this.log(`${tpl.name} 以【${item.name}】令 ${CHARACTER_TEMPLATES[deadId].name} 重振旗鼓！`);
     } else if (item.effect === 'heal_all') {
       audio.playHeal();
@@ -480,6 +514,7 @@ export class BattleEngine {
           const pst = getComputedStats(state, id);
           pu.hp = Math.min(pst.maxHp, pu.hp + item.value);
           this.spawnFloat('ally', id, `+${item.value}`, 'heal');
+          this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: id, element: 'heal', combo: 1 });
         }
       });
       this.log(`${tpl.name} 祭出【${item.name}】，全员气血恢复 ${item.value} 点！`);
@@ -487,16 +522,19 @@ export class BattleEngine {
       this.ensureValidTarget();
       const eIdx = this.selectedEnemyIdx;
       const en = this.enemies[eIdx];
-      const comboTriggered = this.advanceCombo(item.element || tpl.element, eIdx);
+      const elKey = item.element || tpl.element;
+      const comboTriggered = this.advanceCombo(elKey, eIdx);
       const mult = COMBO_MULTIPLIERS[comboTriggered] || 1.0;
       const dmg = Math.round(item.power * mult);
       en.hp = Math.max(0, en.hp - dmg);
       this.shakeUnit('enemy', eIdx);
       this.spawnFloat('enemy', eIdx, `-${dmg}`, comboTriggered >= 2 ? 'combo' : '');
+      this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: eIdx, element: elKey, combo: comboTriggered });
       if (comboTriggered >= 2) {
         audio.playCombo(comboTriggered);
-        this.showComboBanner(comboTriggered, mult);
-        this.log(`🔥 【${comboTriggered}连击】${tpl.name} 祭出【${item.name}】，重创 ${en.name} ${dmg} 点！`, 'combo-log');
+        this.showComboBanner(comboTriggered, mult, elKey);
+        this.triggerScreenShake();
+        this.log(`🔥 【${CN_NUM[comboTriggered] || comboTriggered}连击】${tpl.name} 祭出【${item.name}】，重创 ${en.name} ${dmg} 点！`, 'combo-log');
       } else {
         audio.playHit();
         this.log(`${tpl.name} 祭出【${item.name}】，对 ${en.name} 造成 ${dmg} 点伤害！`);
@@ -509,6 +547,7 @@ export class BattleEngine {
           en.hp = Math.max(0, en.hp - item.power);
           this.shakeUnit('enemy', idx);
           this.spawnFloat('enemy', idx, `-${item.power}`, '');
+          this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: idx, element: 'water', combo: 1 });
         }
       });
       this.log(`${tpl.name} 祭出【${item.name}】，寒潮席卷敌阵全体！`);
@@ -545,11 +584,14 @@ export class BattleEngine {
       return;
     }
 
+    this.pendingFx.push({ type: 'lunge', side: 'enemy', idOrIdx: eIdx, cls: 'lunge-left' });
+
     const frontAlive = aliveAllies.filter(id => state.units[id].row === 'front');
     const pool = (frontAlive.length > 0 && !en.usesMagic) ? frontAlive : aliveAllies;
 
     if (en.isBoss && Math.random() < 0.35) {
       audio.playHit();
+      this.triggerScreenShake();
       aliveAllies.forEach(tid => {
         const tu = state.units[tid];
         const tst = getComputedStats(state, tid);
@@ -558,6 +600,7 @@ export class BattleEngine {
         tu.hp = Math.max(0, tu.hp - dmg);
         this.shakeUnit('ally', tid);
         this.spawnFloat('ally', tid, `-${dmg}`, '');
+        this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'fire', combo: 2 });
       });
       this.log(`⚠ ${en.name} 施放【劫火焚天】，席卷我方全体！我方连击中断！`, 'warn-log');
     } else {
@@ -571,6 +614,7 @@ export class BattleEngine {
       audio.playHit();
       this.shakeUnit('ally', targetId);
       this.spawnFloat('ally', targetId, `-${dmg}`, '');
+      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: targetId, element: en.element, combo: 1 });
       this.log(`${en.name} 突袭 ${CHARACTER_TEMPLATES[targetId].name}，造成 ${dmg} 点伤害！`, 'warn-log');
     }
 
@@ -600,7 +644,7 @@ export class BattleEngine {
     this.turnCursor++;
     this.renderArena();
     this.flushFx();
-    setTimeout(() => this.processNextTurn(), 680);
+    setTimeout(() => this.processNextTurn(), 720);
   }
 
   flushFx() {
@@ -608,19 +652,36 @@ export class BattleEngine {
     queue.forEach(fx => {
       const sel = fx.side === 'ally' ? `[data-unit-id="${fx.idOrIdx}"]` : `[data-enemy-idx="${fx.idOrIdx}"]`;
       const el = document.querySelector(sel);
+      if (fx.type === 'vfx') {
+        const vfxTarget = fx.side === 'enemy' ? `${sel} .enemy-portrait-wrap` : sel;
+        this.vfx.burst(document.querySelector(vfxTarget) ? vfxTarget : sel, fx.element, fx.combo);
+        return;
+      }
       if (!el) return;
       if (fx.type === 'shake') {
         el.classList.remove('hit-shake');
         void el.offsetWidth;
         el.classList.add('hit-shake');
+      } else if (fx.type === 'lunge') {
+        el.classList.remove('lunge-right', 'lunge-left');
+        void el.offsetWidth;
+        el.classList.add(fx.cls);
       } else if (fx.type === 'float') {
         const span = document.createElement('span');
         span.className = `dmg-float ${fx.cls || ''}`;
         span.textContent = fx.text;
-        el.appendChild(span);
+        const anchor = fx.side === 'enemy' ? (el.querySelector('.enemy-portrait-wrap') || el) : el;
+        anchor.appendChild(span);
         setTimeout(() => span.remove(), 980);
       }
     });
+  }
+
+  triggerScreenShake() {
+    if (!this.els.arena) return;
+    this.els.arena.classList.remove('stage-shake');
+    void this.els.arena.offsetWidth;
+    this.els.arena.classList.add('stage-shake');
   }
 
   checkBattleEnd() {
@@ -647,7 +708,7 @@ export class BattleEngine {
       this.onFinish = null;
       setTimeout(() => {
         if (cb) cb({ won: true, totalExp, totalGold, newlyReady });
-      }, 950);
+      }, 980);
       return true;
     }
 
@@ -676,12 +737,13 @@ export class BattleEngine {
     });
   }
 
-  showComboBanner(count, mult) {
-    this.els.comboCount.textContent = `${count} 连击！`;
-    this.els.comboDesc.textContent = `五行相生 · 伤害 ×${mult.toFixed(2)}`;
+  showComboBanner(count, mult, elementKey) {
+    const phrase = count >= 5 ? '五连 · 五行归元！' : `${CN_NUM[count] || count}连 · ${ELEMENTS[elementKey]?.comboPhrase || '五行相生'}`;
+    this.els.comboCount.textContent = phrase;
+    this.els.comboDesc.textContent = `五行相生共鸣 · 伤害 ×${mult.toFixed(2)}`;
     this.els.comboBanner.classList.remove('hidden');
     clearTimeout(this.comboHideTimer);
-    this.comboHideTimer = setTimeout(() => this.hideComboBanner(), 1400);
+    this.comboHideTimer = setTimeout(() => this.hideComboBanner(), 1500);
   }
 
   hideComboBanner() { this.els.comboBanner.classList.add('hidden'); }

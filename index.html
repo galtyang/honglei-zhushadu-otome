@@ -4,26 +4,43 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>红泪 · 朱砂渡（红颜侠女篇）—— 国风乙女恋爱RPG</title>
-  <meta name="description" content="致敬经典《红泪》的纯正国产古风乙女向恋爱冒险与五行连击回合制RPG。扮演下山女侠苏锦璃，邂逅五位不同门派性格迥异的男主（含一位儒雅熟龄大叔），共解八百年赤泪宿命。" />
+  <meta name="description" content="致敬经典《红泪》的纯正国产古风乙女向恋爱冒险与五行连击回合制RPG。扮演下山女侠苏锦璃，邂逅五位不同门派性格迥异的男主（含唯一儒雅熟龄大叔），共解八百年赤泪宿命。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b8322a'/%3E%3Crect x='5' y='5' width='54' height='54' rx='6' fill='none' stroke='%23d4a959' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23f4ecd8' font-family='serif'%3E泪%3C/text%3E%3C/svg%3E" />
-  <link rel="preload" as="image" href="assets/images/char_jinli.png" />
+  <link rel="preload" as="image" href="assets/images/char_jinli.png?v=3" />
+  <link rel="preload" as="image" href="assets/images/bg_town_map.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_town.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_inn.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_escort.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_winery.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_linhouse.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_astrology.jpg" />
+  <link rel="preload" as="image" href="assets/images/bg_pier_night.jpg" />
+  <link rel="preload" as="image" href="assets/images/cg_crimson_tear.jpg" />
+  <link rel="preload" as="image" href="assets/images/enemy_bandit.png" />
+  <link rel="preload" as="image" href="assets/images/enemy_wraith.png" />
+  <link rel="preload" as="image" href="assets/images/enemy_general.png" />
+  <link rel="preload" as="image" href="assets/images/enemy_boss.png" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="game-root" class="game-root">
-    <!-- 飘落红枫花瓣氛围层 -->
+    <!-- 双层景深红枫与流萤氛围层 -->
     <canvas id="petal-canvas" class="petal-canvas" aria-hidden="true"></canvas>
 
-    <!-- 1. 标题封面界面 -->
+    <!-- 水墨场景转场幕布 -->
+    <div id="scene-curtain" class="scene-curtain" aria-hidden="true"></div>
+
+    <!-- 1. 标题封面界面（支持鼠标视差） -->
     <section id="screen-title" class="screen screen-title active" aria-label="游戏标题">
-      <div class="title-bg" style="background-image: url('assets/images/bg_title.jpg');"></div>
+      <div id="title-bg" class="title-bg" style="background-image: url('assets/images/bg_title.jpg');"></div>
       <div class="title-vignette"></div>
       <div class="title-layout">
         <div class="title-emblem">
           <div class="seal-stamp">乙女国风 · 朱砂渡</div>
           <p class="title-subtitle">八百年赤泪未冷 · 五派俊杰与君同行</p>
           <h1 class="game-logo">红泪<span class="logo-dot">·</span>朱砂渡</h1>
-          <p class="title-tagline">女侠视角恋爱养成 × 五位鲜明男主（含唯一熟龄大叔）× 五行连击 RPG</p>
+          <div class="title-ornament-line" aria-hidden="true"><span>◆</span></div>
+          <p class="title-tagline"><span>终南女侠视角</span> × <span>五派男主各具风骨</span> × <span>五行连击RPG</span></p>
         </div>
 
         <nav class="title-menu" aria-label="主菜单">
@@ -36,23 +53,23 @@
           <button id="btn-open-gallery-title" class="guofeng-btn">
             <span class="btn-ornament">◇</span> 丹青绘卷 · CG画廊
           </button>
-          <button id="btn-toggle-audio-title" class="guofeng-btn subtle">
-            <span class="btn-ornament">♪</span> 丝竹雅乐：<span id="audio-label-title">开启</span>
+          <button id="btn-open-settings-title" class="guofeng-btn subtle">
+            <span class="btn-ornament">⚙</span> 偏好设置 · 丝竹与字速
           </button>
         </nav>
 
-        <div class="title-heroine-strip" aria-hidden="true">
-          <img src="assets/images/char_chiyang.png" alt="" class="strip-sprite s1" />
-          <img src="assets/images/char_qingzhou.png" alt="" class="strip-sprite s2" />
-          <img src="assets/images/char_xuanlan.png" alt="" class="strip-sprite s3" />
-          <img src="assets/images/char_suheng.png" alt="" class="strip-sprite s4" />
-          <img src="assets/images/char_shuangren.png" alt="" class="strip-sprite s5" />
+        <div id="title-heroine-strip" class="title-heroine-strip" aria-hidden="true">
+          <img src="assets/images/char_chiyang.png?v=3" alt="" class="strip-sprite s1" data-depth="1.25" />
+          <img src="assets/images/char_qingzhou.png?v=3" alt="" class="strip-sprite s2" data-depth="0.95" />
+          <img src="assets/images/char_xuanlan.png?v=3" alt="" class="strip-sprite s3" data-depth="0.95" />
+          <img src="assets/images/char_suheng.png?v=3" alt="" class="strip-sprite s4" data-depth="0.68" />
+          <img src="assets/images/char_shuangren.png?v=3" alt="" class="strip-sprite s5" data-depth="0.72" />
         </div>
       </div>
     </section>
 
-    <!-- 2. 城镇探索主界面 -->
-    <section id="screen-town" class="screen screen-town" aria-label="朱砂渡城镇地图">
+    <!-- 2. 城镇探索主界面（工笔水墨全景大地图） -->
+    <section id="screen-town" class="screen screen-town" aria-label="朱砂渡全景地图">
       <header class="town-topbar">
         <div class="topbar-left">
           <span class="chapter-badge" id="hud-chapter">序章 · 初抵朱砂渡</span>
@@ -68,61 +85,75 @@
           <button class="hud-btn" id="btn-open-affinity">君子录</button>
           <button class="hud-btn" id="btn-open-gallery">绘卷</button>
           <button class="hud-btn" id="btn-open-save">存/读档</button>
+          <button class="hud-btn" id="btn-open-settings-town">设置</button>
           <button class="hud-btn icon-btn" id="btn-toggle-audio-town" title="切换丝竹音效">♪</button>
         </div>
       </header>
 
       <main class="town-map-stage">
-        <div class="town-map-bg" style="background-image: url('assets/images/bg_town.jpg');"></div>
+        <div class="town-map-bg" style="background-image: url('assets/images/bg_town_map.jpg');"></div>
         <div class="town-map-tint"></div>
+        <!-- 7大朱砂悬牌地图锚点由 JS 动态渲染 -->
         <div id="town-nodes-layer" class="town-nodes-layer"></div>
       </main>
 
       <footer class="town-bottombar">
         <div class="objective-box">
           <span class="objective-label">当前指引</span>
-          <span id="hud-objective" class="objective-text">前往百晓万事坊查看委托，或在城中寻访各位心仪之人。</span>
+          <span id="hud-objective" class="objective-text">前往百晓万事坊查看委托，或在城中寻访五位性格迥异的男子。</span>
         </div>
         <div class="party-mini-strip" id="town-party-strip"></div>
       </footer>
     </section>
 
-    <!-- 3. AVG 视觉小说对话界面 -->
+    <!-- 3. AVG 视觉小说对话界面（带呼吸立绘、副头像玉框、镜头情绪演出与纯享开关） -->
     <section id="screen-dialogue" class="screen screen-dialogue" aria-label="剧情对话">
       <div id="dialogue-bg" class="dialogue-bg"></div>
+      <div id="dialogue-mood-fx" class="dialogue-mood-fx" aria-hidden="true"></div>
       <div id="dialogue-cg-layer" class="dialogue-cg-layer hidden">
         <img id="dialogue-cg-img" src="" alt="剧情插画" />
       </div>
       <div id="dialogue-sprites" class="dialogue-sprites"></div>
 
-      <div class="dialogue-topbar">
+      <div id="dialogue-topbar" class="dialogue-topbar">
         <span id="dialogue-location-tag" class="dialogue-location-tag">朱砂渡 · 长街</span>
         <div class="dialogue-tools">
+          <button class="mini-tool-btn" id="btn-dlg-hide" title="隐藏界面纯享画面">纯享</button>
           <button class="mini-tool-btn" id="btn-dlg-log">回看</button>
           <button class="mini-tool-btn" id="btn-dlg-auto">自动</button>
           <button class="mini-tool-btn" id="btn-dlg-save">存档</button>
+          <button class="mini-tool-btn" id="btn-dlg-settings">设置</button>
           <button class="mini-tool-btn" id="btn-dlg-skip">略过</button>
         </div>
       </div>
 
+      <!-- 纯享模式恢复提示 -->
+      <button id="btn-dlg-restore-ui" class="restore-ui-pill hidden">轻触恢复对话界面</button>
+
       <!-- 悬浮分支选项容器 -->
       <div id="dialogue-choices" class="dialogue-choices hidden"></div>
 
-      <!-- 对话框 -->
-      <div id="dialogue-box" class="dialogue-box" role="button" tabindex="0" aria-label="点击继续剧情">
+      <!-- 宋明漆金回纹对话框 -->
+      <div id="dialogue-box" class="dialogue-box filigree-box" role="button" tabindex="0" aria-label="点击继续剧情">
         <div class="speaker-bar">
           <span id="speaker-name" class="speaker-name">苏锦璃</span>
           <span id="speaker-element" class="speaker-element hidden">土</span>
         </div>
-        <div id="dialogue-text" class="dialogue-text"></div>
-        <div class="dialogue-next-indicator" id="dialogue-next-indicator">▼</div>
+        <div class="dialogue-content-row">
+          <div id="speaker-portrait-frame" class="speaker-portrait-frame hidden">
+            <img id="speaker-portrait-img" src="" alt="" />
+          </div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+        </div>
+        <div class="dialogue-next-indicator" id="dialogue-next-indicator">❖</div>
       </div>
     </section>
 
-    <!-- 4. 回合制五行连击战斗界面 -->
+    <!-- 4. 回合制五行连击战斗界面（含高清敌方厚涂立绘与60fps粒子VFX层） -->
     <section id="screen-battle" class="screen screen-battle" aria-label="战斗界面">
       <div id="battle-bg" class="battle-bg"></div>
       <div class="battle-overlay"></div>
+      <canvas id="battle-vfx-canvas" class="battle-vfx-canvas" aria-hidden="true"></canvas>
 
       <!-- 顶部：行动顺序条 + 五行相生连击指示 -->
       <header class="battle-header">
@@ -134,7 +165,7 @@
           <span class="timeline-label">出手顺位</span>
           <div id="battle-timeline" class="battle-timeline"></div>
         </div>
-        <div class="wuxing-ring-hint" title="按 木(青舟)→火(赤阳)→土(锦璃)→金(素衡)→水(玄澜)→木 的环状顺序连续攻击同一目标，且中间不被敌人插队，可触发最高5连击伤害加成！">
+        <div class="wuxing-ring-hint" title="按 木(顾青舟)→火(霍赤阳)→土(苏锦璃)→金(温素衡)→水(谢玄澜)→木 的环状顺序连续攻击同一目标，且中间不被敌人插队，可触发最高5连击伤害加成！">
           <span class="ring-title">五行相生连击环</span>
           <div class="ring-chain">
             <span class="el-tag el-wood" data-el="wood">木</span>→
@@ -147,14 +178,17 @@
         </div>
       </header>
 
-      <!-- 连击大字横幅 -->
+      <!-- 书法感连击大字横幅 -->
       <div id="combo-banner" class="combo-banner hidden">
-        <span id="combo-count" class="combo-count">3 连击！</span>
-        <span id="combo-desc" class="combo-desc">五行相生 · 伤害 ×1.68</span>
+        <span class="combo-seal">连</span>
+        <div class="combo-text-group">
+          <span id="combo-count" class="combo-count">三连 · 火生土！</span>
+          <span id="combo-desc" class="combo-desc">五行相生共鸣 · 伤害 ×1.68</span>
+        </div>
       </div>
 
-      <!-- 中部：我方前后排 & 敌方阵营 -->
-      <main class="battle-arena">
+      <!-- 中部：我方前后排 & 敌方厚涂立绘阵营 -->
+      <main id="battle-arena" class="battle-arena">
         <div class="party-side">
           <div class="formation-column back-row">
             <div class="row-header">后排 · 道法奇门</div>
@@ -169,12 +203,12 @@
         <div class="vs-divider"><span>战</span></div>
 
         <div class="enemy-side">
-          <div class="row-header enemy-header">敌阵（点击选择集火目标）</div>
+          <div class="row-header enemy-header">敌阵（点选敌方切换集火目标）</div>
           <div id="battle-enemies" class="enemy-slots"></div>
         </div>
       </main>
 
-      <!-- 底部：战斗操作栏与战报 -->
+      <!-- 底部：宋明漆金战斗指令与战报 -->
       <footer class="battle-footer">
         <div class="battle-command-panel" id="battle-command-panel">
           <div class="active-actor-bar">
@@ -192,9 +226,9 @@
       </footer>
     </section>
 
-    <!-- 5. 通用弹窗容器 -->
+    <!-- 5. 通用漆金卷轴弹窗容器 -->
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
-      <div class="modal-card" id="modal-card">
+      <div class="modal-card filigree-box" id="modal-card">
         <div class="modal-header">
           <h2 id="modal-title" class="modal-title">面板标题</h2>
           <button id="modal-close" class="modal-close" aria-label="关闭窗口">✕</button>
@@ -205,6 +239,24 @@
 
     <!-- 6. 飘字通知容器 -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- 7. 核心背景与敌方立绘首屏静默预加载缓存（保障零闪黑切图） -->
+    <div class="asset-preloader" aria-hidden="true">
+      <img src="assets/images/char_jinli.png?v=3" alt="" />
+      <img src="assets/images/bg_town_map.jpg" alt="" />
+      <img src="assets/images/bg_town.jpg" alt="" />
+      <img src="assets/images/bg_inn.jpg" alt="" />
+      <img src="assets/images/bg_escort.jpg" alt="" />
+      <img src="assets/images/bg_winery.jpg" alt="" />
+      <img src="assets/images/bg_linhouse.jpg" alt="" />
+      <img src="assets/images/bg_astrology.jpg" alt="" />
+      <img src="assets/images/bg_pier_night.jpg" alt="" />
+      <img src="assets/images/cg_crimson_tear.jpg" alt="" />
+      <img src="assets/images/enemy_bandit.png" alt="" />
+      <img src="assets/images/enemy_wraith.png" alt="" />
+      <img src="assets/images/enemy_general.png" alt="" />
+      <img src="assets/images/enemy_boss.png" alt="" />
+    </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
