@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>红泪 · 朱砂渡（红颜侠女篇）—— 国风乙女恋爱RPG</title>
-  <meta name="description" content="致敬经典《红泪》的纯正国产古风乙女向恋爱冒险与五行连击回合制RPG。扮演下山女侠苏锦璃，邂逅五位不同门派性格迥异的男主（含唯一儒雅熟龄大叔），共解八百年赤泪宿命。" />
+  <meta name="description" content="致敬经典《红泪》的纯正国产古风乙女向恋爱冒险与五行连击回合制RPG。扮演下山女侠苏妙瑞，邂逅五位不同门派性格迥异的男主（含唯一儒雅熟龄大叔），共解八百年赤泪宿命。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b8322a'/%3E%3Crect x='5' y='5' width='54' height='54' rx='6' fill='none' stroke='%23d4a959' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23f4ecd8' font-family='serif'%3E泪%3C/text%3E%3C/svg%3E" />
-  <link rel="preload" as="image" href="assets/images/char_jinli.png?v=3" />
+  <link rel="preload" as="image" href="assets/images/char_jinli.png?v=4" />
   <link rel="preload" as="image" href="assets/images/bg_town_map.jpg" />
   <link rel="preload" as="image" href="assets/images/bg_town.jpg" />
   <link rel="preload" as="image" href="assets/images/bg_inn.jpg" />
@@ -59,11 +59,11 @@
         </nav>
 
         <div id="title-heroine-strip" class="title-heroine-strip" aria-hidden="true">
-          <img src="assets/images/char_chiyang.png?v=3" alt="" class="strip-sprite s1" data-depth="1.25" />
-          <img src="assets/images/char_qingzhou.png?v=3" alt="" class="strip-sprite s2" data-depth="0.95" />
-          <img src="assets/images/char_xuanlan.png?v=3" alt="" class="strip-sprite s3" data-depth="0.95" />
-          <img src="assets/images/char_suheng.png?v=3" alt="" class="strip-sprite s4" data-depth="0.68" />
-          <img src="assets/images/char_shuangren.png?v=3" alt="" class="strip-sprite s5" data-depth="0.72" />
+          <img src="assets/images/char_chiyang.png?v=4" alt="" class="strip-sprite s1" data-depth="1.25" />
+          <img src="assets/images/char_qingzhou.png?v=4" alt="" class="strip-sprite s2" data-depth="0.95" />
+          <img src="assets/images/char_xuanlan.png?v=4" alt="" class="strip-sprite s3" data-depth="0.95" />
+          <img src="assets/images/char_suheng.png?v=4" alt="" class="strip-sprite s4" data-depth="0.68" />
+          <img src="assets/images/char_shuangren.png?v=4" alt="" class="strip-sprite s5" data-depth="0.72" />
         </div>
       </div>
     </section>
@@ -136,7 +136,7 @@
       <!-- 宋明漆金回纹对话框 -->
       <div id="dialogue-box" class="dialogue-box filigree-box" role="button" tabindex="0" aria-label="点击继续剧情">
         <div class="speaker-bar">
-          <span id="speaker-name" class="speaker-name">苏锦璃</span>
+          <span id="speaker-name" class="speaker-name">苏妙瑞</span>
           <span id="speaker-element" class="speaker-element hidden">土</span>
         </div>
         <div class="dialogue-content-row">
@@ -149,24 +149,23 @@
       </div>
     </section>
 
-    <!-- 4. 回合制五行连击战斗界面（含高清敌方厚涂立绘与60fps粒子VFX层） -->
-    <section id="screen-battle" class="screen screen-battle" aria-label="战斗界面">
+    <!-- 4. 全屏水墨擂台 · 即时破锋弹反 × 五行合击 Cut-in 战斗界面 -->
+    <section id="screen-battle" class="screen screen-battle" aria-label="水墨擂台战斗">
       <div id="battle-bg" class="battle-bg"></div>
       <div class="battle-overlay"></div>
       <canvas id="battle-vfx-canvas" class="battle-vfx-canvas" aria-hidden="true"></canvas>
 
-      <!-- 顶部：行动顺序条 + 五行相生连击指示 -->
-      <header class="battle-header">
-        <div class="battle-turn-info">
+      <!-- 顶部精简 HUD：战局标题 + 自动/手操切换 + 五行相生连击环 -->
+      <header class="battle-stage-hud">
+        <div class="battle-hud-left">
           <span id="battle-title" class="battle-title">官道剿匪</span>
-          <span id="battle-round" class="battle-round">第 1 回合</span>
+          <span id="battle-round" class="battle-round">第 1 合</span>
+          <button id="btn-battle-auto-mode" class="mini-tool-btn battle-mode-btn" title="手操模式体验破锋斩与见切弹反；轻松模式自动辅助判定">
+            ⚔ 侠客手操
+          </button>
         </div>
-        <div class="timeline-wrapper">
-          <span class="timeline-label">出手顺位</span>
-          <div id="battle-timeline" class="battle-timeline"></div>
-        </div>
-        <div class="wuxing-ring-hint" title="按 木(顾青舟)→火(霍赤阳)→土(苏锦璃)→金(温素衡)→水(谢玄澜)→木 的环状顺序连续攻击同一目标，且中间不被敌人插队，可触发最高5连击伤害加成！">
-          <span class="ring-title">五行相生连击环</span>
+        <div class="wuxing-ring-hint" title="按 木(顾青舟)→火(霍赤阳)→土(苏妙瑞)→金(温素衡)→水(谢玄澜)→木 顺序点亮男主连携玉盘，触发全屏 Cut-in 五行合击！">
+          <span class="ring-title">五行连携环</span>
           <div class="ring-chain">
             <span class="el-tag el-wood" data-el="wood">木</span>→
             <span class="el-tag el-fire" data-el="fire">火</span>→
@@ -178,7 +177,7 @@
         </div>
       </header>
 
-      <!-- 书法感连击大字横幅 -->
+      <!-- 书法感连击铭文横幅 -->
       <div id="combo-banner" class="combo-banner hidden">
         <span class="combo-seal">连</span>
         <div class="combo-text-group">
@@ -187,41 +186,97 @@
         </div>
       </div>
 
-      <!-- 中部：我方前后排 & 敌方厚涂立绘阵营 -->
-      <main id="battle-arena" class="battle-arena">
-        <div class="party-side">
-          <div class="formation-column back-row">
-            <div class="row-header">后排 · 道法奇门</div>
-            <div id="battle-back-row" class="unit-slots"></div>
+      <!-- 中央全屏水墨实景擂台（巨型敌方站台 + 动态进招剪影 + QTE/弹反/破阵演出） -->
+      <main id="battle-arena" class="battle-stage-main">
+        <!-- 左下角动态飞身进招立绘层（出招时闪电滑入斩击） -->
+        <div id="battle-hero-dash" class="battle-hero-dash hidden" aria-hidden="true">
+          <img id="battle-hero-dash-img" src="" alt="" />
+        </div>
+
+        <!-- 中央敌方舞台阵营（大尺寸高清立绘 + 聚光法阵 + 头顶血条与架势条） -->
+        <div id="battle-enemies" class="stage-enemies-row"></div>
+
+        <!-- 交互演武层 ①：气韵破锋斩 QTE 节奏条 -->
+        <div id="qte-slash-overlay" class="qte-slash-overlay hidden">
+          <div class="qte-label" id="qte-slash-title">⚔ 气韵破锋 · 金域落刃！</div>
+          <div class="qte-track">
+            <div class="qte-zone-good"></div>
+            <div class="qte-zone-perfect"></div>
+            <div id="qte-cursor" class="qte-cursor"></div>
           </div>
-          <div class="formation-column front-row">
-            <div class="row-header">前排 · 武技近战</div>
-            <div id="battle-front-row" class="unit-slots"></div>
+          <button id="btn-qte-strike" class="qte-strike-btn">⚡ 落刃破锋！（点击 / 空格）</button>
+        </div>
+
+        <!-- 交互演武层 ②：敌方攻击【危】见切弹反光环 -->
+        <div id="parry-overlay" class="parry-overlay hidden">
+          <div class="parry-arena-btn" id="btn-parry-trigger" role="button" tabindex="0">
+            <div class="parry-ring-outer" id="parry-ring-outer"></div>
+            <div class="parry-ring-target"></div>
+            <div class="parry-kanji">危</div>
+          </div>
+          <div class="parry-tip" id="parry-tip">红环贴合金圈瞬间轻触 / 空格【见切弹反！】</div>
+        </div>
+
+        <!-- 交互演武层 ③：致敬唐伯虎文武双比【雅斗 · 破阵拆招】 -->
+        <div id="duel-overlay" class="duel-overlay hidden">
+          <div class="duel-card filigree-box">
+            <div class="duel-badge">✦ 强敌蓄势 · 雅斗破阵 ✦</div>
+            <p id="duel-prompt" class="duel-prompt">对手引动五行杀阵，请迅速识破阵眼破绽！</p>
+            <div class="duel-timer-bar"><div id="duel-timer-fill" class="duel-timer-fill"></div></div>
+            <div id="duel-choices" class="duel-choices"></div>
           </div>
         </div>
 
-        <div class="vs-divider"><span>战</span></div>
-
-        <div class="enemy-side">
-          <div class="row-header enemy-header">敌阵（点选敌方切换集火目标）</div>
-          <div id="battle-enemies" class="enemy-slots"></div>
+        <!-- 交互演武层 ④：全屏斜切男主 Cut-in 必杀/护花特写横幅 -->
+        <div id="cutin-banner" class="cutin-banner hidden" aria-hidden="true">
+          <div class="cutin-slash-bg"></div>
+          <img id="cutin-sprite" class="cutin-sprite" src="" alt="" />
+          <div class="cutin-text-wrap">
+            <div id="cutin-tag" class="cutin-tag">五行连携 · 绝技出鞘</div>
+            <div id="cutin-name" class="cutin-name">霍赤阳</div>
+            <div id="cutin-quote" class="cutin-quote">“苏妙瑞闪开，看我青龙破霄！”</div>
+          </div>
         </div>
       </main>
 
-      <!-- 底部：宋明漆金战斗指令与战报 -->
-      <footer class="battle-footer">
-        <div class="battle-command-panel" id="battle-command-panel">
-          <div class="active-actor-bar">
-            <strong id="battle-actor-name">等待回合指令</strong>
-            <span id="battle-actor-role" class="actor-role-badge">前排</span>
-            <span id="battle-actor-hint" class="actor-hint">请选择本回合招式与目标</span>
+      <!-- 底部流线操作台：左侧女主主攻招式 + 右侧男主五行连携玉盘 + 极简单行战况 -->
+      <footer class="battle-action-dock">
+        <div class="dock-main-row">
+          <!-- 女主苏妙瑞核心状态与主招按钮 -->
+          <div class="dock-hero-zone">
+            <div class="dock-hero-head">
+              <img id="dock-hero-avatar" class="dock-hero-avatar" src="assets/images/char_jinli.png?v=4" alt="苏妙瑞" />
+              <div class="dock-hero-bars">
+                <div class="dock-hero-title">
+                  <strong id="battle-actor-name">苏妙瑞</strong>
+                  <span id="battle-actor-role" class="el-tag el-earth">土</span>
+                  <span id="battle-actor-hint" class="actor-hint">选招破锋，或点亮右侧男主连携合击</span>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-track"><div id="dock-hp-fill" class="bar-fill hp" style="width:100%"></div></div>
+                  <span id="dock-hp-text" class="bar-num">135/135</span>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-track"><div id="dock-mp-fill" class="bar-fill mp" style="width:100%"></div></div>
+                  <span id="dock-mp-text" class="bar-num">气 44/44</span>
+                </div>
+              </div>
+            </div>
+            <div class="command-buttons" id="battle-cmd-buttons"></div>
+            <div class="sub-command-drawer hidden" id="battle-sub-drawer"></div>
           </div>
-          <div class="command-buttons" id="battle-cmd-buttons"></div>
-          <div class="sub-command-drawer hidden" id="battle-sub-drawer"></div>
+
+          <!-- 右侧：同行男主五行连携援护玉盘 -->
+          <div class="dock-allies-zone">
+            <div class="dock-allies-label">同行连携玉盘（金光即触发五行 Cut-in！）</div>
+            <div id="battle-ally-orbs" class="ally-orbs-row"></div>
+          </div>
         </div>
-        <div class="battle-log-box">
-          <div class="log-header">战况实录</div>
-          <div id="battle-log" class="battle-log"></div>
+
+        <!-- 极简单行实时战况条 -->
+        <div class="battle-ticker-bar">
+          <span class="ticker-tag">战况</span>
+          <div id="battle-log" class="battle-ticker-text">遭遇强敌！点击【气韵破锋斩】出招，或轻触发光男主玉盘发动五行连携合击！</div>
         </div>
       </footer>
     </section>
@@ -242,7 +297,7 @@
 
     <!-- 7. 核心背景与敌方立绘首屏静默预加载缓存（保障零闪黑切图） -->
     <div class="asset-preloader" aria-hidden="true">
-      <img src="assets/images/char_jinli.png?v=3" alt="" />
+      <img src="assets/images/char_jinli.png?v=4" alt="" />
       <img src="assets/images/bg_town_map.jpg" alt="" />
       <img src="assets/images/bg_town.jpg" alt="" />
       <img src="assets/images/bg_inn.jpg" alt="" />

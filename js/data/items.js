@@ -7,7 +7,7 @@ export const ITEMS = {
   wp_iron_gloves: {
     id: 'wp_iron_gloves', name: '玄铁护手', category: 'weapon', price: 220,
     atk: 9, mag: 0, spd: 1,
-    desc: '沉稳厚重的玄铁拳套，适合苏锦璃、霍赤阳等前排武者。'
+    desc: '沉稳厚重的玄铁拳套，适合苏妙瑞、霍赤阳等前排武者。'
   },
   wp_crimson_ribbon: {
     id: 'wp_crimson_ribbon', name: '赤焰云纹护腕', category: 'weapon', price: 480,

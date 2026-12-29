@@ -44,12 +44,16 @@ export const SKILLS = {
     desc: '霍家镖局独门快腿，身法凌厉如烈火掠影。'
   },
   phoenix_strike: {
-    id: 'phoenix_strike', name: '青龙破霄击', type: 'phys', mpCost: 14, power: 1.64,
-    desc: '霍赤阳引动青龙秘玉赤焰之力，雷霆重创敌首。'
+    id: 'phoenix_strike', name: '赤阳裂空枪', type: 'phys', mpCost: 14, power: 1.64,
+    desc: '霍赤阳挥动赤金红缨枪引动青龙红玉赤焰，雷霆枪芒重创敌首。'
   },
   willow_palm: {
     id: 'willow_palm', name: '醉月折扇诀', type: 'phys', mpCost: 0, power: 0.96,
     desc: '从容优雅的扇法点穴，举重若轻。'
+  },
+  drunken_vines: {
+    id: 'drunken_vines', name: '醉月青藤舞', type: 'magic', mpCost: 14, power: 1.62,
+    desc: '顾青舟折扇轻展，引动朱雀红玉木灵化作万千青藤桂影绞杀强敌。'
   },
   lone_sword: {
     id: 'lone_sword', name: '孤鸿断雪剑', type: 'phys', mpCost: 0, power: 1.24,
@@ -101,13 +105,13 @@ export const SKILLS = {
 export const CHARACTER_TEMPLATES = {
   jinli: {
     id: 'jinli',
-    name: '苏锦璃',
+    name: '苏妙瑞',
     age: '18岁 · 女侠主角',
     title: '终南太极崩拳女传人',
     isTarget: false,
     element: 'earth',
     stone: '赤泪宿缘',
-    sprite: 'assets/images/char_jinli.png?v=3',
+    sprite: 'assets/images/char_jinli.png?v=4',
     defaultRow: 'front',
     joinChapter: 0,
     level: 1,
@@ -127,7 +131,7 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'fire',
     stone: '青龙红玉',
-    sprite: 'assets/images/char_chiyang.png?v=3',
+    sprite: 'assets/images/char_chiyang.png?v=4',
     defaultRow: 'front',
     joinChapter: 0,
     level: 1,
@@ -138,9 +142,9 @@ export const CHARACTER_TEMPLATES = {
     basicMagic: 'wood_thorn',
     skills: ['phoenix_strike'],
     favoriteGift: 'gift_tassel',
-    bio: '江南第一大镖局“镇远镖局”的傲娇少东家。鲜衣怒马、直球热血，爱面子又极护短，嘴上天天与你斗嘴较劲，背地里却偷偷替你包下整街糖炒栗子。',
+    bio: '江南第一大镖局“镇远镖局”的傲娇少东家。阳光小麦肌、鼻梁贴着练武护布，手扛赤金红缨枪、笑起来露出小虎牙，嘴上天天与你斗嘴较劲，背地里却偷偷替你包下整街糖炒栗子。',
     secrets: [
-      { req: 12, text: '【传闻一】镇远镖局老镖头常叹少主脾气像炮仗，却唯独见到苏锦璃时连发火都不舍得大声。' },
+      { req: 12, text: '【传闻一】镇远镖局老镖头常叹少主脾气像炮仗，却唯独见到苏妙瑞时连发火都不舍得大声。' },
       { req: 26, text: '【传闻二】为了学会剥出完整不碎的热栗子，霍赤阳曾在灶房被烫出过三个水泡，还死撑着说是练铁砂掌弄的。' },
       { req: 42, text: '【秘闻三】他在镇远镖局库房最深处留了一只朱漆嫁妆匣，里头塞满每回走镖给你淘来的各地稀奇小玩意儿。' }
     ]
@@ -153,7 +157,7 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'wood',
     stone: '朱雀红玉',
-    sprite: 'assets/images/char_qingzhou.png?v=3',
+    sprite: 'assets/images/char_qingzhou.png?v=4',
     defaultRow: 'back',
     joinChapter: 0,
     level: 1,
@@ -162,9 +166,9 @@ export const CHARACTER_TEMPLATES = {
     growth: { maxHp: 16, maxMp: 10, atk: 3, mag: 5, def: 2, spd: 3 },
     basicPhys: 'willow_palm',
     basicMagic: 'wood_thorn',
-    skills: ['scroll_blaze'],
+    skills: ['drunken_vines'],
     favoriteGift: 'gift_wine',
-    bio: '昔年叱咤商海、如今退隐江南的“醉月酒坊”东家，亦是朱砂渡最沉稳温雅的年上知己。青衫折扇、笑意微醺，慵懒宠溺之余，是遇事最深沉可靠的避风港。',
+    bio: '昔年叱咤商海、如今退隐江南的“醉月酒坊”东家，亦是朱砂渡最沉稳迷人的年上熟龄知己。墨棕微卷低束发配修剪得体的浅胡茬，墨绿宽袍微敞、摇扇微醺，是遇事最可靠的避风港。',
     secrets: [
       { req: 12, text: '【传闻一】十年前江南水患时，顾青舟曾散尽半数家财修堤放粮，而后淡泊名利隐居醉月坊酿酒度日。' },
       { req: 26, text: '【传闻二】醉月坊二楼临窗那张雅座永不外借——只因他喜欢看你每次从拱桥那头蹦蹦跳跳跑过来的模样。' },
@@ -179,7 +183,7 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'metal',
     stone: '白虎红玉',
-    sprite: 'assets/images/char_suheng.png?v=3',
+    sprite: 'assets/images/char_suheng.png?v=4',
     defaultRow: 'back',
     joinChapter: 0,
     level: 1,
@@ -190,11 +194,11 @@ export const CHARACTER_TEMPLATES = {
     basicMagic: 'metal_needle',
     skills: ['herb_heal'],
     favoriteGift: 'gift_teaset',
-    bio: '杏林名门“济世药庐”年轻医圣传人。对外人清冷疏离，对你却温润细致、事事照料；温雅笑意下暗藏不动声色赶跑情敌的小心机，偏执而深情。',
+    bio: '杏林名门“济世药庐”年轻医圣传人。茶棕长发编成温雅侧辫，金丝珍珠链琉璃镜后藏着一双弯弯笑眼；对外人清冷疏离，对你却偏执细腻、事事亲力亲为。',
     secrets: [
       { req: 12, text: '【传闻一】镇上想给温少主说媒的富户踏破门槛，全被他礼貌笑着奉上一盏极苦的龙胆茶委婉劝退。' },
       { req: 26, text: '【传闻二】药庐暗格里珍藏着你第一次补衣时落下的碎布线头，被他用沉香木盒仔细收好。' },
-      { req: 42, text: '【秘闻三】他私下记了一本厚厚的《锦璃起居脉案》，连你爱吃几分甜、换季哪日容易手脚冰凉都分毫不差。' }
+      { req: 42, text: '【秘闻三】他私下记了一本厚厚的《妙瑞起居脉案》，连你爱吃几分甜、换季哪日容易手脚冰凉都分毫不差。' }
     ]
   },
   xuanlan: {
@@ -205,7 +209,7 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'water',
     stone: '玄武红玉',
-    sprite: 'assets/images/char_xuanlan.png?v=3',
+    sprite: 'assets/images/char_xuanlan.png?v=4',
     defaultRow: 'back',
     joinChapter: 2,
     level: 3,
@@ -216,7 +220,7 @@ export const CHARACTER_TEMPLATES = {
     basicMagic: 'star_water',
     skills: ['star_array'],
     favoriteGift: 'gift_compass',
-    bio: '辞官隐居的前钦天监最年轻天算奇才。银袍星眸、清冷傲娇又带点毒舌洁癖，嘴上总嫌你吵闹笨拙，背地里却一次次为你逆天改卦、暗中挡灾。',
+    bio: '辞官隐居的前钦天监最年轻天算奇才。霜雪银白长发配冰蓝星额坠，左眼下方一点泪痣清绝出尘；毒舌傲娇又洁癖，背地里却一次次为你逆天改卦、暗中挡灾。',
     secrets: [
       { req: 12, text: '【传闻一】谢玄澜十七岁便名震京师钦天监，只因厌倦朝堂尔虞我诈，一纸辞呈拂袖南下隐居高阁。' },
       { req: 26, text: '【传闻二】他嘴上天天念叨讨厌甜食落渣，却每隔三日便亲自吩咐小厮去长街买你最爱的那家现蒸桂花糕。' },
@@ -231,7 +235,7 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'none',
     stone: '孤鸿寒剑',
-    sprite: 'assets/images/char_shuangren.png?v=3',
+    sprite: 'assets/images/char_shuangren.png?v=4',
     defaultRow: 'front',
     joinChapter: 1,
     level: 2,
@@ -242,7 +246,7 @@ export const CHARACTER_TEMPLATES = {
     basicMagic: 'wood_thorn',
     skills: ['frost_moon_slash'],
     favoriteGift: 'gift_whetstone',
-    bio: '来自塞外孤鸿谷的冷面浪客，遭玄煞秘术操控后被你救下。寡言耿直、不懂弯弯绕绕，却把你随口提的每件小事都当铁令认真照办，一被夸就耳红僵住。',
+    bio: '来自塞外孤鸿谷的冷面浪客。野性乌黑短狼尾、眉骨一道旧剑疤，身披玄黑皮甲与雪白狼毛披风、肩扛寒铁重剑；寡言耿直，却把你随口提的每件小事都当铁令照办。',
     secrets: [
       { req: 12, text: '【传闻一】楚霜刃在漠北以“寒霜孤鸿”闻名，却连江南乌篷船怎么摇橹都曾好奇地站在渡口研究了一整晚。' },
       { req: 26, text: '【传闻二】为了学会夸赞女孩的得体辞藻，他偷偷向书摊老先生买了一本《江南风雅诗选》，夜夜在月下背诵。' },
@@ -325,9 +329,9 @@ export const GALLERY_ITEMS = [
   { id: 'bg_astrology', title: '星盘月洞窗', desc: '灵枢占星阁内，谢玄澜推演星轨之所。', img: 'assets/images/bg_astrology.jpg', defaultUnlocked: false },
   { id: 'bg_pier_night', title: '青莲渡明月', desc: '决战前夜月影婆娑，红灯画舫映星河。', img: 'assets/images/bg_pier_night.jpg', defaultUnlocked: false },
   { id: 'cg_crimson_tear', title: '赤泪千年玉', desc: '八百年前四象祭坛之上，赤泪玉髓觉醒之刻。', img: 'assets/images/cg_crimson_tear.jpg', defaultUnlocked: false },
-  { id: 'end_chiyang', title: '结局 · 红衣少主伴天涯', desc: '与霍赤阳终成眷属的炙热结局。', img: 'assets/images/char_chiyang.png?v=3', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_qingzhou', title: '结局 · 醉月桂香共余生', desc: '与醉月东家顾青舟相守一生的温柔结局。', img: 'assets/images/char_qingzhou.png?v=3', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_suheng', title: '结局 · 济世药香伴朝暮', desc: '与杏林少主温素衡琴瑟和鸣的偏爱结局。', img: 'assets/images/char_suheng.png?v=3', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_xuanlan', title: '结局 · 星河尽处惟卿心', desc: '与清冷天才谢玄澜勘破天命的倾心结局。', img: 'assets/images/char_xuanlan.png?v=3', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_shuangren', title: '结局 · 孤鸿不孤剑相随', desc: '与漠北剑客楚霜刃双剑合璧的侠侣结局。', img: 'assets/images/char_shuangren.png?v=3', isPortrait: true, defaultUnlocked: false }
+  { id: 'end_chiyang', title: '结局 · 红衣少主伴天涯', desc: '与霍赤阳终成眷属的炙热结局。', img: 'assets/images/char_chiyang.png?v=4', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_qingzhou', title: '结局 · 醉月桂香共余生', desc: '与醉月东家顾青舟相守一生的温柔结局。', img: 'assets/images/char_qingzhou.png?v=4', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_suheng', title: '结局 · 济世药香伴朝暮', desc: '与杏林少主温素衡琴瑟和鸣的偏爱结局。', img: 'assets/images/char_suheng.png?v=4', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_xuanlan', title: '结局 · 星河尽处惟卿心', desc: '与清冷天才谢玄澜勘破天命的倾心结局。', img: 'assets/images/char_xuanlan.png?v=4', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_shuangren', title: '结局 · 孤鸿不孤剑相随', desc: '与漠北剑客楚霜刃双剑合璧的侠侣结局。', img: 'assets/images/char_shuangren.png?v=4', isPortrait: true, defaultUnlocked: false }
 ];

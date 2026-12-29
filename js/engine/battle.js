@@ -1,121 +1,261 @@
 /**
- * 商业级回合制五行相生连击战斗引擎
- * 特性：高清厚涂敌方立绘、60fps Canvas 五行粒子/剑气 VFX、突进打击动效、
- * 书法风连击铭文、连击震屏与终结防连点保护
+ * 《红泪 · 朱砂渡（红颜侠女篇）》全新商业级动作感战斗引擎
+ * 模式：全屏水墨擂台 · 气韵破锋斩 QTE × 见切弹反 × 男主全屏斜切 Cut-in × 雅斗破阵
+ * 彻底告别“左卡打右卡”，兼具拳拳到肉的武侠打击感与五行连携策略！
  */
 
-import { CHARACTER_TEMPLATES, ELEMENTS, SKILLS, COMBO_MULTIPLIERS } from '../data/characters.js';
-import { ENEMY_TEMPLATES } from '../data/quests.js';
+import { CHARACTER_TEMPLATES, COMBO_MULTIPLIERS, ELEMENTS, SKILLS } from '../data/characters.js';
 import { ITEMS } from '../data/items.js';
-import { getComputedStats, addItem, applyBattleExp } from './state.js';
-import { BattleVfx } from './vfx.js';
+import { ENEMY_TEMPLATES } from '../data/quests.js';
+import { getComputedStats, applyBattleExp } from './state.js';
 import { audio } from './audio.js';
+import { BattleVfx } from './vfx.js';
 
-const CN_NUM = { 2: '二', 3: '三', 4: '四', 5: '五' };
+const CN_NUM = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五' };
+
+/** 五位男主全屏斜切 Cut-in 专属战斗台词 */
+const CUTIN_QUOTES = {
+  jinli: [
+    '终南太极，刚柔并济——看掌！',
+    '赤泪在手，邪祟休想前进一步！'
+  ],
+  chiyang: [
+    '苏妙瑞闪开，看我镇远青龙破霄！',
+    '伤她一根汗毛，本少爷拆了你的骨头！'
+  ],
+  qingzhou: [
+    '别怕，退到顾某身后——青藤醉梦！',
+    '醉月坊的规矩，动我的人，得留条命下来。'
+  ],
+  suheng: [
+    '敢惊扰妙瑞……这根金针，便算温某的诊金吧。',
+    '放心，有我在，绝不会让你受半点轻伤。'
+  ],
+  xuanlan: [
+    '愚蠢的破绽——星河倒倾，紫微镇邪！',
+    '算准了你这一步，苏妙瑞，跟紧我的星轨！'
+  ],
+  shuangren: [
+    '孤鸿断雪！——苏姑娘，退后半步。',
+    '剑锋所指，无人可近你身侧三尺！'
+  ]
+};
+
+/** 致敬《江南才子唐伯虎》文武双比：强敌蓄力大招时的【雅斗 · 破阵拆招】题库 */
+const DUEL_RIDDLES = [
+  {
+    prompt: '敌首催动【幽水寒煞阵】，寒气沿地脉蔓延！请以五行相克之理一招破阵：',
+    choices: [
+      { label: '【以土克水】厚土镇岳，断其水脉！', correct: true },
+      { label: '【以火硬拼】烈火扑水，强行对撞！', correct: false }
+    ]
+  },
+  {
+    prompt: '对手刀势如猛火燎原，门户大开于下盘！当以何策智破？',
+    choices: [
+      { label: '【借力打力】太极卸劲，直点其肋下破绽！', correct: true },
+      { label: '【正面硬扛】双掌齐出，与之拼耗内力！', correct: false }
+    ]
+  },
+  {
+    prompt: '敌阵结出【金戈杀意】封锁退路，剑气森寒！五行之中何者克金？',
+    choices: [
+      { label: '【以火克金】赤焰焚锋，熔其金煞！', correct: true },
+      { label: '【以木挡刃】青藤缠绕，硬接锋芒！', correct: false }
+    ]
+  },
+  {
+    prompt: '玄煞妖氛借【枯木阴藤】汲取生机，转瞬便要回血！当以何招斩断？',
+    choices: [
+      { label: '【以金克木】白虎金芒，一刃断根！', correct: true },
+      { label: '【以水浇灌】寒潮冲刷，试探虚实！', correct: false }
+    ]
+  }
+];
 
 export class BattleEngine {
   constructor(callbacks) {
-    this.cb = callbacks;
+    this.cb = callbacks; // { getState, showToast }
+    this.quest = null;
     this.onFinish = null;
-    this.round = 1;
     this.enemies = [];
-    this.turnQueue = [];
-    this.turnCursor = 0;
     this.selectedEnemyIdx = 0;
-    this.comboState = null;
-    this.defendingIds = new Set();
-    this.pendingFx = [];
+    this.round = 1;
+    this.actionsLeft = 2; // 每大回合我方可连续打出 2~3 次爽快连击（视队友数）
+    this.usedAllyThisRound = new Set();
+    this.comboState = null; // { targetIdx, lastElement, count }
     this.busy = false;
     this.ended = false;
+    this.easyMode = false; // false = 侠客手操, true = 轻松自动辅助
+
+    // 交互 QTE / 弹反 / 雅斗状态句柄
+    this.activeQte = null;
+    this.activeParry = null;
+    this.activeDuel = null;
+    this.timers = new Set();
+
     this.vfx = new BattleVfx('battle-vfx-canvas');
 
     this.els = {
       screen: document.getElementById('screen-battle'),
-      arena: document.getElementById('battle-arena'),
       bg: document.getElementById('battle-bg'),
+      arena: document.getElementById('battle-arena'),
       title: document.getElementById('battle-title'),
       round: document.getElementById('battle-round'),
-      timeline: document.getElementById('battle-timeline'),
+      btnAutoMode: document.getElementById('btn-battle-auto-mode'),
+      enemies: document.getElementById('battle-enemies'),
+      heroDash: document.getElementById('battle-hero-dash'),
+      heroDashImg: document.getElementById('battle-hero-dash-img'),
       comboBanner: document.getElementById('combo-banner'),
       comboCount: document.getElementById('combo-count'),
       comboDesc: document.getElementById('combo-desc'),
-      frontRow: document.getElementById('battle-front-row'),
-      backRow: document.getElementById('battle-back-row'),
-      enemySlots: document.getElementById('battle-enemies'),
+      // 交互层
+      qteOverlay: document.getElementById('qte-slash-overlay'),
+      qteTitle: document.getElementById('qte-slash-title'),
+      qteCursor: document.getElementById('qte-cursor'),
+      btnQteStrike: document.getElementById('btn-qte-strike'),
+      parryOverlay: document.getElementById('parry-overlay'),
+      parryBtn: document.getElementById('btn-parry-trigger'),
+      parryRingOuter: document.getElementById('parry-ring-outer'),
+      parryTip: document.getElementById('parry-tip'),
+      duelOverlay: document.getElementById('duel-overlay'),
+      duelPrompt: document.getElementById('duel-prompt'),
+      duelTimerFill: document.getElementById('duel-timer-fill'),
+      duelChoices: document.getElementById('duel-choices'),
+      cutinBanner: document.getElementById('cutin-banner'),
+      cutinSprite: document.getElementById('cutin-sprite'),
+      cutinTag: document.getElementById('cutin-tag'),
+      cutinName: document.getElementById('cutin-name'),
+      cutinQuote: document.getElementById('cutin-quote'),
+      // 底部操作台
+      dockHeroAvatar: document.getElementById('dock-hero-avatar'),
       actorName: document.getElementById('battle-actor-name'),
       actorRole: document.getElementById('battle-actor-role'),
       actorHint: document.getElementById('battle-actor-hint'),
+      dockHpFill: document.getElementById('dock-hp-fill'),
+      dockHpText: document.getElementById('dock-hp-text'),
+      dockMpFill: document.getElementById('dock-mp-fill'),
+      dockMpText: document.getElementById('dock-mp-text'),
       cmdButtons: document.getElementById('battle-cmd-buttons'),
       subDrawer: document.getElementById('battle-sub-drawer'),
+      allyOrbs: document.getElementById('battle-ally-orbs'),
       log: document.getElementById('battle-log')
     };
+
+    this.bindInteractiveEvents();
+  }
+
+  schedule(fn, ms) {
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      if (!this.ended) fn();
+    }, ms);
+    this.timers.add(id);
+    return id;
+  }
+
+  clearAllTimers() {
+    this.timers.forEach(id => clearTimeout(id));
+    this.timers.clear();
+    if (this.activeQte?.raf) cancelAnimationFrame(this.activeQte.raf);
+    if (this.activeParry?.raf) cancelAnimationFrame(this.activeParry.raf);
+    if (this.activeDuel?.raf) cancelAnimationFrame(this.activeDuel.raf);
+    this.activeQte = null;
+    this.activeParry = null;
+    this.activeDuel = null;
+  }
+
+  bindInteractiveEvents() {
+    if (this.els.btnAutoMode) {
+      this.els.btnAutoMode.addEventListener('click', () => {
+        this.easyMode = !this.easyMode;
+        audio.playClick();
+        this.els.btnAutoMode.textContent = this.easyMode ? '🍃 轻松辅助' : '⚔ 侠客手操';
+        this.els.btnAutoMode.classList.toggle('active', this.easyMode);
+        this.cb.showToast(
+          this.easyMode ? '已切至【轻松辅助】：破锋斩与见切弹反将自动完美卡点！' : '已切至【侠客手操】：亲手卡点破锋与见切弹反，畅享极致打击感！',
+          'gold'
+        );
+      });
+    }
+
+    const fireQte = (e) => {
+      if (!this.activeQte) return;
+      if (e) e.stopPropagation();
+      this.resolveQteStrike();
+    };
+    this.els.btnQteStrike?.addEventListener('click', fireQte);
+    this.els.qteOverlay?.addEventListener('click', fireQte);
+
+    const fireParry = (e) => {
+      if (!this.activeParry) return;
+      if (e) e.stopPropagation();
+      this.resolveParryPress();
+    };
+    this.els.parryBtn?.addEventListener('click', fireParry);
+    this.els.parryOverlay?.addEventListener('click', fireParry);
+
+    document.addEventListener('keydown', (e) => {
+      if (this.ended || !this.els.screen?.classList.contains('active')) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (this.activeQte) {
+          e.preventDefault();
+          this.resolveQteStrike();
+        } else if (this.activeParry) {
+          e.preventDefault();
+          this.resolveParryPress();
+        }
+      }
+    });
   }
 
   startBattle(quest, onFinish) {
+    this.clearAllTimers();
+    this.quest = quest;
     this.onFinish = onFinish;
     this.round = 1;
     this.comboState = null;
-    this.defendingIds.clear();
-    this.pendingFx = [];
     this.busy = false;
     this.ended = false;
-
-    this.els.bg.style.backgroundImage = `url('${quest.bg || 'assets/images/bg_pier_night.jpg'}')`;
-    this.els.title.textContent = quest.title;
-    this.els.log.innerHTML = '';
-    this.hideComboBanner();
-
-    this.enemies = quest.enemies.map((eid, idx) => {
-      const tpl = ENEMY_TEMPLATES[eid];
-      return { uid: `enemy_${idx}`, idx, ...tpl, hp: tpl.maxHp };
-    });
     this.selectedEnemyIdx = 0;
+    this.usedAllyThisRound.clear();
 
-    this.log('⚔ 遭遇强敌！按【木(青舟)→火(赤阳)→土(锦璃)→金(素衡)→水(玄澜)→木】连续集火同一目标，可触发最高五连击！', 'combo-log');
-    this.startRound();
-  }
+    this.els.title.textContent = quest.title;
+    this.els.bg.style.backgroundImage = `url('${quest.bg || 'assets/images/bg_pier_night.jpg'}')`;
+    this.hideAllOverlays();
+    this.els.comboBanner.classList.add('hidden');
+    this.vfx.resize();
 
-  startRound() {
-    if (this.ended) return;
-    this.els.round.textContent = `第 ${this.round} 回合`;
-    this.defendingIds.clear();
-    this.comboState = null;
-    this.highlightRing(null);
-
-    const state = this.cb.getState();
-    const actors = [];
-
-    state.partyIds.forEach(id => {
-      const u = state.units[id];
-      if (u.hp > 0) {
-        const st = getComputedStats(state, id);
-        actors.push({
-          side: 'ally', id, name: CHARACTER_TEMPLATES[id].name,
-          element: CHARACTER_TEMPLATES[id].element, spd: st.spd + Math.random() * 2.5
-        });
-      }
+    this.enemies = quest.enemies.map((tid, idx) => {
+      const tpl = ENEMY_TEMPLATES[tid];
+      const maxPosture = tpl.isBoss ? 120 : Math.round(tpl.maxHp * 0.55);
+      return {
+        ...tpl,
+        instanceId: `en_${idx}`,
+        hp: tpl.maxHp,
+        posture: maxPosture,
+        maxPosture,
+        broken: false,
+        duelTriggered: false
+      };
     });
 
-    this.enemies.forEach((en, idx) => {
-      if (en.hp > 0) {
-        actors.push({
-          side: 'enemy', idx, id: en.uid, name: en.name,
-          element: en.element, spd: en.spd + Math.random() * 2.5
-        });
-      }
-    });
-
-    actors.sort((a, b) => b.spd - a.spd);
-    this.turnQueue = actors.map((a, i) => ({ ...a, orderNum: i + 1, done: false }));
-    this.turnCursor = 0;
-
-    this.renderArena();
-    this.processNextTurn();
+    this.setTicker('⚔ 擂台已开！点击【气韵破锋斩】卡点重击，或点击右侧发光男主玉盘发动五行连携 Cut-in！', 'combo');
+    this.startPlayerPhase();
   }
 
-  getOrderNum(side, idOrIdx) {
-    const found = this.turnQueue.find(t => t.side === side && (side === 'ally' ? t.id === idOrIdx : t.idx === idOrIdx));
-    return found ? found.orderNum : '-';
+  hideAllOverlays() {
+    this.els.qteOverlay?.classList.add('hidden');
+    this.els.parryOverlay?.classList.add('hidden');
+    this.els.duelOverlay?.classList.add('hidden');
+    this.els.cutinBanner?.classList.add('hidden');
+    this.els.heroDash?.classList.add('hidden');
+  }
+
+  setTicker(msg, cls = '') {
+    if (!this.els.log) return;
+    this.els.log.textContent = msg;
+    this.els.log.className = `battle-ticker-text ${cls}`;
   }
 
   ensureValidTarget() {
@@ -125,244 +265,180 @@ export class BattleEngine {
     }
   }
 
-  renderArena() {
+  startPlayerPhase() {
+    if (this.ended || this.checkBattleEnd()) return;
     const state = this.cb.getState();
+    this.els.round.textContent = `第 ${this.round} 合`;
+    // 每回合行动次数 = 2~3 次（可先让顾青舟/霍赤阳/苏妙瑞打出一套 2~3 连击！）
+    const aliveCount = state.partyIds.filter(id => state.units[id].hp > 0).length;
+    this.actionsLeft = Math.min(3, Math.max(2, aliveCount - 1));
+    this.usedAllyThisRound.clear();
+    this.busy = false;
+    this.renderStage();
+    this.renderDock();
+    this.highlightRing(this.comboState?.lastElement || null);
+  }
+
+  /** 渲染中央全屏舞台敌方立绘与头顶气血/架势双槽 */
+  renderStage() {
     this.ensureValidTarget();
+    this.els.enemies.innerHTML = '';
 
-    this.els.timeline.innerHTML = '';
-    this.turnQueue.forEach((t, i) => {
-      const chip = document.createElement('span');
-      chip.className = `timeline-chip ${t.side}`;
-      if (i === this.turnCursor) chip.classList.add('current');
-      if (t.done) chip.classList.add('done');
-      const el = ELEMENTS[t.element];
-      const shortName = t.name.length > 2 ? t.name.slice(0, 1) : t.name.slice(0, 1);
-      chip.innerHTML = `<strong>${t.orderNum}</strong> <span class="tl-full">${t.name}</span><span class="tl-short">${shortName}</span> <span class="el-tag ${el.css}">${el.name}</span>`;
-      this.els.timeline.appendChild(chip);
-    });
-
-    this.els.frontRow.innerHTML = '';
-    this.els.backRow.innerHTML = '';
-    const activeTurn = this.turnQueue[this.turnCursor];
-
-    state.partyIds.forEach(id => {
-      const u = state.units[id];
-      const tpl = CHARACTER_TEMPLATES[id];
-      const st = getComputedStats(state, id);
-      const el = ELEMENTS[tpl.element];
-      const card = document.createElement('div');
-      card.className = 'unit-card';
-      card.dataset.unitId = id;
-      if (u.hp <= 0) card.classList.add('dead');
-      if (activeTurn && activeTurn.side === 'ally' && activeTurn.id === id) card.classList.add('active-turn');
-
-      const hpPct = Math.round((u.hp / st.maxHp) * 100);
-      const mpPct = Math.round((u.mp / st.maxMp) * 100);
-      const ord = u.hp > 0 ? this.getOrderNum('ally', id) : '×';
-
-      card.innerHTML = `
-        <span class="unit-order-badge">${ord}</span>
-        <img class="unit-avatar" src="${tpl.sprite}" alt="${tpl.name}" />
-        <div class="unit-info">
-          <div class="unit-name-row">
-            <span class="unit-name">${tpl.name}</span>
-            <span class="el-tag ${el.css}">${el.name}</span>
-          </div>
-          <div class="bar-row">
-            <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
-            <span class="bar-num">${u.hp}/${st.maxHp}</span>
-          </div>
-          <div class="bar-row">
-            <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
-            <span class="bar-num">气 ${u.mp}/${st.maxMp}</span>
-          </div>
-        </div>
-      `;
-
-      if (u.row === 'front') this.els.frontRow.appendChild(card);
-      else this.els.backRow.appendChild(card);
-    });
-
-    // 渲染舞台化高清厚涂敌方立绘（支持多敌纵深镜像与 Boss 专属威压气场）
-    this.els.enemySlots.innerHTML = '';
     this.enemies.forEach((en, idx) => {
-      const card = document.createElement('div');
-      card.className = `unit-card enemy-card ${en.isBoss ? 'boss-card' : ''} ${idx % 2 === 1 ? 'offset-alt' : ''}`;
-      card.dataset.enemyIdx = idx;
-      if (en.hp <= 0) card.classList.add('dead');
-      if (idx === this.selectedEnemyIdx && en.hp > 0) card.classList.add('targeted');
-      if (activeTurn && activeTurn.side === 'enemy' && activeTurn.idx === idx) card.classList.add('active-turn');
+      const unit = document.createElement('div');
+      unit.className = `stage-enemy ${en.isBoss ? 'is-boss' : ''} ${idx === this.selectedEnemyIdx && en.hp > 0 ? 'targeted' : ''} ${en.hp <= 0 ? 'dead' : ''} ${en.broken ? 'broken' : ''}`;
+      unit.dataset.enemyIdx = idx;
 
       const hpPct = Math.max(0, Math.round((en.hp / en.maxHp) * 100));
+      const posPct = Math.max(0, Math.round((en.posture / en.maxPosture) * 100));
       const el = ELEMENTS[en.element];
-      const ord = en.hp > 0 ? this.getOrderNum('enemy', idx) : '×';
       const spriteCls = [
-        'enemy-sprite-img',
+        'stage-enemy-sprite',
         idx % 2 === 1 ? 'mirror' : '',
-        en.isBoss ? 'is-boss' : '',
+        en.isBoss ? 'boss-scale' : '',
         en.corrupted ? 'corrupted' : '',
         en.aura === 'boss' ? 'aura-boss' : en.aura === 'crimson' ? 'aura-crimson' : ''
       ].filter(Boolean).join(' ');
 
-      card.innerHTML = `
-        <span class="unit-order-badge">${ord}</span>
-        <div class="enemy-portrait-wrap">
-          <div class="enemy-stage-halo"></div>
-          <img class="${spriteCls}" src="${en.sprite}" alt="${en.name}" />
-        </div>
-        <div class="unit-info enemy-plate">
-          <div class="unit-name-row">
-            <span class="unit-name">${en.name}</span>
+      unit.innerHTML = `
+        <div class="stage-enemy-hud">
+          <div class="stage-enemy-name-row">
+            <span class="stage-enemy-name">${en.name}</span>
             <span>
+              ${en.broken ? '<span class="broken-tag">破防 ×1.8</span> ' : ''}
               ${idx === this.selectedEnemyIdx && en.hp > 0 ? '<span class="target-tag">集火</span> ' : ''}
               <span class="el-tag ${el.css}">${el.name}</span>
             </span>
           </div>
-          <div class="bar-row">
-            <div class="bar-track"><div class="bar-fill hp enemy" style="width:${hpPct}%"></div></div>
-            <span class="bar-num">${en.hp}/${en.maxHp}</span>
+          <div class="stage-bar-hp"><div class="stage-bar-hp-fill" style="width:${hpPct}%"></div><span>${en.hp}/${en.maxHp}</span></div>
+          <div class="stage-bar-posture" title="架势值归零将触发【破防失衡】，承受 1.8 倍伤害并跳过反击！">
+            <div class="stage-bar-posture-fill" style="width:${posPct}%"></div>
+            <span>${en.broken ? '★ 架势已破' : `架势 ${en.posture}`}</span>
           </div>
+        </div>
+        <div class="stage-enemy-body">
+          <div class="stage-enemy-halo"></div>
+          <img class="${spriteCls}" src="${en.sprite}" alt="${en.name}" />
         </div>
       `;
 
-      card.addEventListener('click', () => {
+      unit.addEventListener('click', () => {
         if (en.hp <= 0 || this.busy || this.ended) return;
         this.selectedEnemyIdx = idx;
         audio.playClick();
-        this.renderArena();
-        if (activeTurn && activeTurn.side === 'ally') this.updateComboHint(activeTurn.id);
+        this.renderStage();
+        this.renderDock();
       });
 
-      this.els.enemySlots.appendChild(card);
+      this.els.enemies.appendChild(unit);
     });
   }
 
-  processNextTurn() {
-    if (this.ended || this.checkBattleEnd()) return;
-
-    while (this.turnCursor < this.turnQueue.length) {
-      const cur = this.turnQueue[this.turnCursor];
-      const state = this.cb.getState();
-      const alive = cur.side === 'ally' ? state.units[cur.id].hp > 0 : this.enemies[cur.idx].hp > 0;
-      if (alive) break;
-      cur.done = true;
-      this.turnCursor++;
-    }
-
-    if (this.turnCursor >= this.turnQueue.length) {
-      this.round++;
-      setTimeout(() => this.startRound(), 420);
-      return;
-    }
-
-    this.renderArena();
-    const cur = this.turnQueue[this.turnCursor];
-    if (cur.side === 'ally') {
-      this.showPlayerCommands(cur.id);
-    } else {
-      this.disableCommands('敌方正在出手…', true);
-      setTimeout(() => this.executeEnemyTurn(cur.idx), 540);
-    }
-  }
-
-  predictCombo(element, targetIdx) {
-    if (!element || element === 'none') return 1;
-    if (!this.comboState || this.comboState.targetIdx !== targetIdx) return 1;
-    const needed = ELEMENTS[this.comboState.lastElement]?.next;
-    return needed === element ? Math.min(5, this.comboState.count + 1) : 1;
-  }
-
-  updateComboHint(unitId) {
-    const tpl = CHARACTER_TEMPLATES[unitId];
-    const nextCombo = this.predictCombo(tpl.element, this.selectedEnemyIdx);
-    const targetName = this.enemies[this.selectedEnemyIdx]?.name || '敌人';
-    if (nextCombo >= 2) {
-      const mult = COMBO_MULTIPLIERS[nextCombo];
-      this.els.actorHint.innerHTML = `<strong style="color:#ffe8a3">🔥 集火【${targetName}】将触发 ${CN_NUM[nextCombo] || nextCombo}连击（伤害 ×${mult.toFixed(2)}）！</strong>`;
-    } else if (tpl.element === 'none') {
-      this.els.actorHint.textContent = '孤鸿剑客独立爆发（高会心），不入五行连击环。';
-    } else {
-      const nextElName = ELEMENTS[ELEMENTS[tpl.element].next]?.name || '';
-      this.els.actorHint.textContent = `当前【${ELEMENTS[tpl.element].name}】属性，命中后可由【${nextElName}】属性同伴衔接连击。`;
-    }
-  }
-
-  showPlayerCommands(unitId) {
-    if (this.ended) return;
-    this.busy = false;
+  /** 渲染底部操作台：女主苏妙瑞主招 + 右侧同行男主五行连携玉盘 */
+  renderDock() {
     const state = this.cb.getState();
-    const u = state.units[unitId];
-    const tpl = CHARACTER_TEMPLATES[unitId];
-    const isFront = u.row === 'front';
+    const hero = state.units.jinli;
+    const heroSt = getComputedStats(state, 'jinli');
+    const heroAlive = hero.hp > 0;
 
-    this.els.actorName.textContent = `${tpl.name} 行动`;
-    this.els.actorRole.textContent = isFront ? '前排 · 武技近战' : '后排 · 道法奇门';
-    this.updateComboHint(unitId);
+    this.els.dockHpFill.style.width = `${Math.max(0, Math.round((hero.hp / heroSt.maxHp) * 100))}%`;
+    this.els.dockHpText.textContent = `${hero.hp}/${heroSt.maxHp}`;
+    this.els.dockMpFill.style.width = `${Math.max(0, Math.round((hero.mp / heroSt.maxMp) * 100))}%`;
+    this.els.dockMpText.textContent = `气 ${hero.mp}/${heroSt.maxMp}`;
 
+    const nextNeededEl = this.comboState ? ELEMENTS[this.comboState.lastElement]?.next : null;
+    const heroCanCombo = nextNeededEl === 'earth' && this.comboState?.targetIdx === this.selectedEnemyIdx;
+
+    this.els.actorName.textContent = `苏妙瑞（剩余 ${this.actionsLeft} 招）`;
+    if (heroCanCombo) {
+      this.els.actorHint.innerHTML = `<strong style="color:#ffe8a3">🔥 苏妙瑞（土）出招将触发【${CN_NUM[Math.min(5, this.comboState.count + 1)]}连击】！</strong>`;
+    } else if (nextNeededEl) {
+      this.els.actorHint.innerHTML = `点击右侧发光的【${ELEMENTS[nextNeededEl].name}】男主玉盘衔接五行 Cut-in！`;
+    } else {
+      this.els.actorHint.textContent = '先破锋出招，再按【木→火→土→金→水】点亮男主玉盘连斩！';
+    }
+
+    // 左侧 3 个核心大按钮
     this.els.cmdButtons.innerHTML = '';
     this.els.subDrawer.classList.add('hidden');
     this.els.subDrawer.innerHTML = '';
 
-    const basicSkill = SKILLS[isFront ? tpl.basicPhys : tpl.basicMagic];
-    const btnBasic = document.createElement('button');
-    btnBasic.className = 'cmd-btn';
-    btnBasic.textContent = `${isFront ? '⚔' : '✦'} ${basicSkill.name}`;
-    btnBasic.addEventListener('click', () => this.executeAllySkill(unitId, basicSkill));
-    this.els.cmdButtons.appendChild(btnBasic);
-
-    const usableSkills = u.skills
-      .map(sid => SKILLS[sid])
-      .filter(sk => sk && (isFront ? sk.type === 'phys' : (sk.type === 'magic' || sk.type === 'heal')));
+    const btnStrike = document.createElement('button');
+    btnStrike.className = `cmd-btn primary-strike ${heroCanCombo ? 'combo-glow' : ''}`;
+    btnStrike.disabled = this.busy || !heroAlive;
+    btnStrike.innerHTML = heroCanCombo ? '🔥 破锋连携 · 太极掌' : '⚔ 气韵破锋斩';
+    btnStrike.addEventListener('click', () => this.triggerHeroAction('jinli', SKILLS.taichi_fist, true));
+    this.els.cmdButtons.appendChild(btnStrike);
 
     const btnSkill = document.createElement('button');
     btnSkill.className = 'cmd-btn';
-    btnSkill.textContent = isFront ? '🔥 武学绝技' : '✨ 道法奇术';
-    btnSkill.disabled = usableSkills.length === 0;
+    btnSkill.disabled = this.busy || !heroAlive;
+    btnSkill.textContent = '✨ 绝学奇术';
     btnSkill.addEventListener('click', () => {
-      if (this.busy || this.ended) return;
+      if (this.busy) return;
       audio.playClick();
-      this.openSubDrawer(usableSkills.map(sk => ({
-        label: `${sk.name} (气${sk.mpCost})`,
-        disabled: u.mp < sk.mpCost,
-        onClick: () => this.executeAllySkill(unitId, sk)
-      })));
+      const opts = hero.skills.map(sid => SKILLS[sid]).filter(Boolean).map(sk => ({
+        label: `${sk.name}（耗气 ${sk.mpCost}）`,
+        disabled: hero.mp < sk.mpCost,
+        onClick: () => this.triggerHeroAction('jinli', sk, sk.type !== 'heal')
+      }));
+      this.openSubDrawer(opts);
     });
     this.els.cmdButtons.appendChild(btnSkill);
 
-    const usableItems = Object.entries(state.inventory)
-      .filter(([id, cnt]) => cnt > 0 && (ITEMS[id]?.category === 'consumable' || ITEMS[id]?.category === 'talisman'))
-      .map(([id, cnt]) => ({ item: ITEMS[id], cnt }));
-
     const btnItem = document.createElement('button');
     btnItem.className = 'cmd-btn';
+    btnItem.disabled = this.busy;
     btnItem.textContent = '📜 丹药符箓';
-    btnItem.disabled = usableItems.length === 0;
     btnItem.addEventListener('click', () => {
-      if (this.busy || this.ended) return;
+      if (this.busy) return;
       audio.playClick();
-      this.openSubDrawer(usableItems.map(({ item, cnt }) => ({
-        label: `${item.name} ×${cnt}`,
+      const consumables = Object.entries(state.inventory)
+        .filter(([id, cnt]) => cnt > 0 && (ITEMS[id]?.category === 'heal' || ITEMS[id]?.category === 'talisman'));
+      if (consumables.length === 0) {
+        this.cb.showToast('行囊中暂无可用丹药或符箓！');
+        return;
+      }
+      this.openSubDrawer(consumables.map(([id, cnt]) => ({
+        label: `${ITEMS[id].name} ×${cnt}`,
         disabled: false,
-        onClick: () => this.executeAllyItem(unitId, item)
+        onClick: () => this.useConsumable(id)
       })));
     });
     this.els.cmdButtons.appendChild(btnItem);
 
-    const btnDef = document.createElement('button');
-    btnDef.className = 'cmd-btn';
-    btnDef.textContent = '🛡 防御调息';
-    btnDef.addEventListener('click', () => {
-      if (this.busy || this.ended) return;
-      this.disableCommands('调息中…');
-      audio.playClick();
-      this.defendingIds.add(unitId);
-      const st = getComputedStats(state, unitId);
-      const mpGain = Math.min(st.maxMp - u.mp, 10);
-      u.mp += mpGain;
-      this.log(`${tpl.name} 摆开守势并调息回气（真气 +${mpGain}）。`);
-      this.finishCurrentTurn();
+    // 右侧同行男主五行连携玉盘
+    this.els.allyOrbs.innerHTML = '';
+    const allies = state.partyIds.filter(id => id !== 'jinli');
+    allies.forEach(aid => {
+      const u = state.units[aid];
+      const tpl = CHARACTER_TEMPLATES[aid];
+      const st = getComputedStats(state, aid);
+      const el = ELEMENTS[tpl.element];
+      const used = this.usedAllyThisRound.has(aid);
+      const canCombo = !used && u.hp > 0 && nextNeededEl === tpl.element && this.comboState?.targetIdx === this.selectedEnemyIdx;
+
+      const orb = document.createElement('button');
+      orb.className = `ally-orb ${canCombo ? 'combo-ready' : ''} ${used ? 'used' : ''} ${u.hp <= 0 ? 'dead' : ''}`;
+      orb.disabled = this.busy || used || u.hp <= 0;
+      orb.title = `${tpl.name}（${el.name}）· 血${u.hp}/${st.maxHp} 气${u.mp}/${st.maxMp} · 点击发动全屏 Cut-in 援护`;
+      orb.innerHTML = `
+        <div class="ally-orb-ring" style="border-color:${el.color}">
+          <img src="${tpl.sprite}" alt="${tpl.name}" />
+          <span class="orb-el-dot ${el.css}">${el.name}</span>
+          ${canCombo ? '<span class="orb-combo-tag">连携!</span>' : ''}
+        </div>
+        <span class="ally-orb-name">${tpl.name}</span>
+        <div class="orb-hp-mini"><div style="width:${Math.round((u.hp / st.maxHp) * 100)}%"></div></div>
+      `;
+
+      orb.addEventListener('click', () => {
+        if (this.busy || used || u.hp <= 0) return;
+        this.triggerAllyAssist(aid);
+      });
+
+      this.els.allyOrbs.appendChild(orb);
     });
-    this.els.cmdButtons.appendChild(btnDef);
   }
 
   openSubDrawer(options) {
@@ -378,54 +454,162 @@ export class BattleEngine {
     this.els.subDrawer.classList.remove('hidden');
   }
 
-  disableCommands(msg, isEnemy = false) {
+  lockControls(msg) {
     this.busy = true;
-    this.els.actorName.textContent = msg;
-    if (isEnemy) {
-      this.els.actorRole.textContent = '敌方回合';
-      this.els.actorHint.textContent = '敌阵正在伺机出招，静候应对…';
-    } else {
-      this.els.actorHint.textContent = '招式灵气流转中…';
-    }
-    this.els.cmdButtons.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
     this.els.subDrawer.classList.add('hidden');
+    this.els.cmdButtons.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    this.els.allyOrbs.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    if (msg) this.els.actorHint.textContent = msg;
   }
 
-  executeAllySkill(unitId, skill) {
+  /** 女主苏妙瑞出招（触发气韵破锋斩 QTE！） */
+  triggerHeroAction(unitId, skill, useQte = true) {
     if (this.busy || this.ended) return;
-    this.disableCommands('招式施展中…');
+    const state = this.cb.getState();
+    const u = state.units[unitId];
+    if (skill.mpCost && u.mp < skill.mpCost) {
+      this.cb.showToast('真气不足！');
+      return;
+    }
+    this.lockControls('⚡ 准备破锋落刃！');
+    audio.playClick();
 
+    if (skill.type === 'heal') {
+      u.mp = Math.max(0, u.mp - (skill.mpCost || 0));
+      this.executeHealSkill(unitId, skill);
+      return;
+    }
+
+    if (!useQte || this.easyMode) {
+      // 轻松模式直接自动完美破锋
+      this.executeStrikeImpact(unitId, skill, 'perfect', false);
+      return;
+    }
+
+    this.startQteSlash(skill.name, (grade) => {
+      this.executeStrikeImpact(unitId, skill, grade, false);
+    });
+  }
+
+  /** 同行男主出招（全屏斜切 Cut-in 登场 + 招牌绝技或回春治疗！） */
+  triggerAllyAssist(allyId) {
+    if (this.busy || this.ended) return;
+    const state = this.cb.getState();
+    const u = state.units[allyId];
+    const tpl = CHARACTER_TEMPLATES[allyId];
+    this.usedAllyThisRound.add(allyId);
+    this.lockControls(`✦ ${tpl.name} 闪身连携入阵！`);
+
+    // 决定男主施展的技能：若温素衡且女主血量低于 65% 且真气够，优先回春；否则施展招牌强力技或普攻
+    const hero = state.units.jinli;
+    const heroMax = getComputedStats(state, 'jinli').maxHp;
+    let chosenSkill = SKILLS[u.row === 'front' ? tpl.basicPhys : tpl.basicMagic];
+
+    if (allyId === 'suheng' && hero.hp < heroMax * 0.65 && u.mp >= SKILLS.herb_heal.mpCost) {
+      chosenSkill = SKILLS.herb_heal;
+    } else {
+      const sigSkillId = u.skills.find(sid => SKILLS[sid] && SKILLS[sid].type !== 'heal' && u.mp >= SKILLS[sid].mpCost);
+      if (sigSkillId) chosenSkill = SKILLS[sigSkillId];
+    }
+
+    const nextNeededEl = this.comboState ? ELEMENTS[this.comboState.lastElement]?.next : null;
+    const isCombo = nextNeededEl === tpl.element && this.comboState?.targetIdx === this.selectedEnemyIdx;
+
+    this.playCutIn(allyId, isCombo ? '五行相生 · 绝技连携' : `${tpl.title.split('·')[0].trim()} · 援护出鞘`, () => {
+      if (chosenSkill.type === 'heal') {
+        u.mp = Math.max(0, u.mp - (chosenSkill.mpCost || 0));
+        this.executeHealSkill(allyId, chosenSkill);
+      } else if (this.easyMode) {
+        this.executeStrikeImpact(allyId, chosenSkill, 'perfect', true);
+      } else {
+        this.startQteSlash(`${tpl.name} · ${chosenSkill.name}`, (grade) => {
+          this.executeStrikeImpact(allyId, chosenSkill, grade, true);
+        });
+      }
+    });
+  }
+
+  /** 全屏斜切 Cut-in 必杀特写动画（约 720ms 干净利落） */
+  playCutIn(charId, tagText, onDone) {
+    const tpl = CHARACTER_TEMPLATES[charId];
+    const quotes = CUTIN_QUOTES[charId] || ['看招！'];
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+
+    this.els.cutinSprite.src = tpl.sprite;
+    this.els.cutinTag.textContent = tagText;
+    this.els.cutinName.textContent = tpl.name;
+    this.els.cutinQuote.textContent = `“${quote}”`;
+    this.els.cutinBanner.classList.remove('hidden');
+    audio.playCutIn();
+
+    this.schedule(() => {
+      this.els.cutinBanner.classList.add('hidden');
+      if (onDone) onDone();
+    }, 760);
+  }
+
+  /** 交互演武 ①：气韵破锋斩 QTE 节奏条（60fps 光标滑动，极高响应度） */
+  startQteSlash(skillName, onResult) {
+    this.els.qteTitle.textContent = `⚔ ${skillName} · 金域落刃破锋！`;
+    this.els.qteOverlay.classList.remove('hidden');
+
+    const startTime = performance.now();
+    const duration = 1050; // 1.05 秒单程扫过，节奏明快且不刁难玩家
+
+    const state = { pos: 0, onResult, raf: null };
+    this.activeQte = state;
+
+    const tick = (now) => {
+      if (this.activeQte !== state || this.ended) return;
+      const t = Math.min(1, (now - startTime) / duration);
+      state.pos = t;
+      this.els.qteCursor.style.left = `${(t * 100).toFixed(1)}%`;
+      if (t >= 1) {
+        this.resolveQteStrike(true);
+        return;
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  resolveQteStrike(timedOut = false) {
+    const qte = this.activeQte;
+    if (!qte) return;
+    if (qte.raf) cancelAnimationFrame(qte.raf);
+    this.activeQte = null;
+    this.els.qteOverlay.classList.add('hidden');
+
+    let grade = 'miss';
+    if (!timedOut) {
+      const dist = Math.abs(qte.pos - 0.52); // 金色核心在 44%~60%，良区在 30%~74%
+      if (dist <= 0.10) grade = 'perfect';
+      else if (dist <= 0.24) grade = 'good';
+    }
+    qte.onResult(grade);
+  }
+
+  /** 核心打击结算：飞身进招剪影 + 65ms 商业动作顿帧 + 刀光闪白 + 架势破防 + 暴击大字 */
+  executeStrikeImpact(unitId, skill, grade = 'good', isCutInAlly = false) {
+    if (this.ended) return;
     const state = this.cb.getState();
     const u = state.units[unitId];
     const tpl = CHARACTER_TEMPLATES[unitId];
     const st = getComputedStats(state, unitId);
     u.mp = Math.max(0, u.mp - (skill.mpCost || 0));
 
-    this.pendingFx.push({ type: 'lunge', side: 'ally', idOrIdx: unitId, cls: 'lunge-right' });
-
-    if (skill.type === 'heal') {
-      audio.playHeal();
-      const targets = skill.targetAll
-        ? state.partyIds.filter(id => state.units[id].hp > 0)
-        : [this.findMostInjuredAlly()];
-      targets.forEach(tid => {
-        const tu = state.units[tid];
-        const tst = getComputedStats(state, tid);
-        const amount = Math.round(st.mag * skill.power + 26);
-        tu.hp = Math.min(tst.maxHp, tu.hp + amount);
-        this.spawnFloat('ally', tid, `+${amount}`, 'heal');
-        this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'heal', combo: 1 });
-      });
-      this.log(`${tpl.name} 施展【${skill.name}】，温润灵光抚平同伴伤势！`);
-      this.finishCurrentTurn();
-      return;
-    }
+    // 左下动态飞身进招剪影
+    this.els.heroDashImg.src = tpl.sprite;
+    this.els.heroDash.classList.remove('hidden', 'dash-go');
+    void this.els.heroDash.offsetWidth;
+    this.els.heroDash.classList.add('dash-go');
 
     this.ensureValidTarget();
     const targetIndices = skill.targetAll
       ? this.enemies.map((e, i) => (e.hp > 0 ? i : -1)).filter(i => i >= 0)
       : [this.selectedEnemyIdx];
 
+    // 五行相生连击判定
     let comboTriggered = 1;
     if (!skill.targetAll && targetIndices.length === 1) {
       comboTriggered = this.advanceCombo(tpl.element, targetIndices[0]);
@@ -434,327 +618,543 @@ export class BattleEngine {
       this.highlightRing(null);
     }
 
-    const mult = COMBO_MULTIPLIERS[comboTriggered] || 1.0;
+    const isPerfect = grade === 'perfect';
+    const gradeMult = isPerfect ? 1.45 : grade === 'good' ? 1.05 : 0.72;
+    const comboMult = COMBO_MULTIPLIERS[comboTriggered] || 1.0;
+    // 好感度战斗羁绊加成（最高 +25% 伤害）
+    const aff = state.affinity[unitId] || 0;
+    const bondMult = 1 + Math.min(0.25, aff * 0.004);
+
+    // 触发 65ms 顿帧（Hitstop）与震撼音效
+    if (isPerfect || comboTriggered >= 2) {
+      this.triggerHitstop(70);
+    }
+    if (comboTriggered >= 2) audio.playCombo(comboTriggered);
+    audio.playSlash(isPerfect);
+
+    const summaryLogs = [];
+    let anyBrokenNow = false;
 
     targetIndices.forEach(eIdx => {
       const en = this.enemies[eIdx];
       const baseAtk = skill.type === 'phys' ? st.atk : st.mag;
-      let raw = (baseAtk * 1.85 - en.def * 0.55) * skill.power;
-      raw = Math.max(12, raw * (0.94 + Math.random() * 0.14));
+      let raw = (baseAtk * 1.9 - en.def * 0.5) * skill.power;
+      raw = Math.max(14, raw * (0.95 + Math.random() * 0.12));
 
-      let isCrit = false;
-      const critChance = 0.08 + (skill.critBonus || 0);
-      if (Math.random() < critChance) {
-        raw *= 1.48;
-        isCrit = true;
-      }
+      const breakMult = en.broken ? 1.8 : 1.0;
+      const isCrit = isPerfect || Math.random() < (0.1 + (skill.critBonus || 0));
+      const finalDmg = Math.max(12, Math.round(raw * gradeMult * comboMult * breakMult * bondMult * (isCrit ? 1.25 : 1)));
 
-      const finalDmg = Math.max(10, Math.round(raw * mult));
       en.hp = Math.max(0, en.hp - finalDmg);
-      this.shakeUnit('enemy', eIdx);
-      this.spawnFloat('enemy', eIdx, `${isCrit ? '会心 ' : ''}-${finalDmg}`, comboTriggered >= 2 ? 'combo' : '');
-      this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: eIdx, element: tpl.element, combo: comboTriggered });
 
-      if (comboTriggered >= 2) {
-        this.log(`🔥 【${CN_NUM[comboTriggered] || comboTriggered}连击 ×${mult.toFixed(2)}】${tpl.name} 衔接五行施展【${skill.name}】，对 ${en.name} 造成 ${finalDmg} 点重创！`, 'combo-log');
-      } else {
-        this.log(`${tpl.name} 施展【${skill.name}】，对 ${en.name} 造成 ${finalDmg} 点伤害${isCrit ? '（会心！）' : ''}。`);
+      // 削减敌方架势值（完美破锋与连击削盾极强）
+      const postureDmg = Math.round((isPerfect ? 38 : grade === 'good' ? 22 : 10) * (comboTriggered >= 2 ? 1.35 : 1));
+      if (!en.broken && en.hp > 0) {
+        en.posture = Math.max(0, en.posture - postureDmg);
+        if (en.posture === 0) {
+          en.broken = true;
+          anyBrokenNow = true;
+        }
       }
+
+      const sel = `[data-enemy-idx="${eIdx}"] .stage-enemy-body`;
+      this.vfx.slashImpact(sel, tpl.element, isPerfect, comboTriggered);
+      this.triggerEnemyHitVisual(eIdx, isPerfect || comboTriggered >= 2);
+      const tag = isPerfect ? '破锋! ' : isCrit ? '会心 ' : '';
+      this.spawnStageFloat(eIdx, `${tag}-${finalDmg}`, isPerfect || comboTriggered >= 2 ? 'mega' : '');
+
+      if (anyBrokenNow) {
+        this.vfx.breakBurst(sel);
+        audio.playBreak();
+        this.spawnStageFloat(eIdx, '★ 破防失衡！', 'break');
+      }
+
+      summaryLogs.push(`${en.name} -${finalDmg}`);
     });
 
-    if (comboTriggered >= 2) {
-      audio.playCombo(comboTriggered);
-      this.showComboBanner(comboTriggered, mult, tpl.element);
-      this.triggerScreenShake();
-    } else {
-      audio.playHit();
+    if (isPerfect || comboTriggered >= 2 || anyBrokenNow) {
+      this.triggerScreenShake(isPerfect || anyBrokenNow);
     }
 
-    this.finishCurrentTurn();
+    const gradeWord = isPerfect ? '⚡【完美破锋】' : grade === 'good' ? '✦【利落命中】' : '【擦锋掠过】';
+    const comboWord = comboTriggered >= 2 ? `🔥${CN_NUM[comboTriggered]}连击(×${comboMult.toFixed(2)}) ` : '';
+    this.setTicker(`${gradeWord} ${comboWord}${tpl.name}施展【${skill.name}】→ ${summaryLogs.join('，')}${anyBrokenNow ? '，强敌架势崩碎！' : '！'}`, isPerfect || comboTriggered >= 2 ? 'combo' : '');
+
+    // 更新舞台血条
+    this.renderStage();
+
+    this.schedule(() => {
+      this.els.heroDash.classList.add('hidden');
+      this.afterPlayerAction();
+    }, 640);
   }
 
-  executeAllyItem(unitId, item) {
-    if (this.busy || this.ended) return;
-    this.disableCommands('道具生效中…');
-
+  executeHealSkill(unitId, skill) {
     const state = this.cb.getState();
     const tpl = CHARACTER_TEMPLATES[unitId];
-    addItem(state, item.id, -1);
+    const st = getComputedStats(state, unitId);
+    const targets = skill.targetAll
+      ? state.partyIds.filter(id => state.units[id].hp > 0)
+      : ['jinli', ...state.partyIds.filter(id => id !== 'jinli')].filter(id => state.units[id].hp > 0).slice(0, 2);
 
-    if (item.effect === 'heal_hp') {
-      audio.playHeal();
-      const tid = this.findMostInjuredAlly();
+    audio.playHeal();
+    this.vfx.healGlow('#dock-hero-avatar');
+    let healedVal = 0;
+    targets.forEach(tid => {
       const tu = state.units[tid];
       const tst = getComputedStats(state, tid);
-      tu.hp = Math.min(tst.maxHp, tu.hp + item.value);
-      this.spawnFloat('ally', tid, `+${item.value}`, 'heal');
-      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'heal', combo: 1 });
-      this.log(`${tpl.name} 使用【${item.name}】，为 ${CHARACTER_TEMPLATES[tid].name} 恢复 ${item.value} 点气血。`);
-    } else if (item.effect === 'heal_mp') {
-      audio.playHeal();
-      const u = state.units[unitId];
-      const st = getComputedStats(state, unitId);
-      u.mp = Math.min(st.maxMp, u.mp + item.value);
-      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: unitId, element: 'water', combo: 1 });
-      this.log(`${tpl.name} 饮下【${item.name}】，恢复 ${item.value} 点真气。`);
-    } else if (item.effect === 'revive') {
-      audio.playHeal();
-      const deadId = state.partyIds.find(id => state.units[id].hp <= 0) || unitId;
-      const du = state.units[deadId];
-      const dst = getComputedStats(state, deadId);
-      du.hp = Math.min(dst.maxHp, Math.max(du.hp, item.value));
-      this.spawnFloat('ally', deadId, `+${item.value}`, 'heal');
-      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: deadId, element: 'heal', combo: 2 });
-      this.log(`${tpl.name} 以【${item.name}】令 ${CHARACTER_TEMPLATES[deadId].name} 重振旗鼓！`);
-    } else if (item.effect === 'heal_all') {
-      audio.playHeal();
-      state.partyIds.forEach(id => {
-        const pu = state.units[id];
-        if (pu.hp > 0) {
-          const pst = getComputedStats(state, id);
-          pu.hp = Math.min(pst.maxHp, pu.hp + item.value);
-          this.spawnFloat('ally', id, `+${item.value}`, 'heal');
-          this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: id, element: 'heal', combo: 1 });
-        }
-      });
-      this.log(`${tpl.name} 祭出【${item.name}】，全员气血恢复 ${item.value} 点！`);
-    } else if (item.effect === 'dmg_single') {
-      this.ensureValidTarget();
-      const eIdx = this.selectedEnemyIdx;
-      const en = this.enemies[eIdx];
-      const elKey = item.element || tpl.element;
-      const comboTriggered = this.advanceCombo(elKey, eIdx);
-      const mult = COMBO_MULTIPLIERS[comboTriggered] || 1.0;
-      const dmg = Math.round(item.power * mult);
-      en.hp = Math.max(0, en.hp - dmg);
-      this.shakeUnit('enemy', eIdx);
-      this.spawnFloat('enemy', eIdx, `-${dmg}`, comboTriggered >= 2 ? 'combo' : '');
-      this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: eIdx, element: elKey, combo: comboTriggered });
-      if (comboTriggered >= 2) {
-        audio.playCombo(comboTriggered);
-        this.showComboBanner(comboTriggered, mult, elKey);
-        this.triggerScreenShake();
-        this.log(`🔥 【${CN_NUM[comboTriggered] || comboTriggered}连击】${tpl.name} 祭出【${item.name}】，重创 ${en.name} ${dmg} 点！`, 'combo-log');
-      } else {
-        audio.playHit();
-        this.log(`${tpl.name} 祭出【${item.name}】，对 ${en.name} 造成 ${dmg} 点伤害！`);
-      }
-    } else if (item.effect === 'dmg_all') {
-      audio.playHit();
-      this.comboState = null;
-      this.enemies.forEach((en, idx) => {
-        if (en.hp > 0) {
-          en.hp = Math.max(0, en.hp - item.power);
-          this.shakeUnit('enemy', idx);
-          this.spawnFloat('enemy', idx, `-${item.power}`, '');
-          this.pendingFx.push({ type: 'vfx', side: 'enemy', idOrIdx: idx, element: 'water', combo: 1 });
-        }
-      });
-      this.log(`${tpl.name} 祭出【${item.name}】，寒潮席卷敌阵全体！`);
-    }
+      const amt = Math.round(st.mag * skill.power + 32);
+      tu.hp = Math.min(tst.maxHp, tu.hp + amt);
+      healedVal = amt;
+    });
 
-    this.finishCurrentTurn();
+    this.setTicker(`💚 ${tpl.name} 施展【${skill.name}】，温润灵光恢复同伴气血 +${healedVal}！`, 'combo');
+    this.renderDock();
+    this.schedule(() => this.afterPlayerAction(), 560);
   }
 
+  useConsumable(itemId) {
+    if (this.busy || this.ended) return;
+    const state = this.cb.getState();
+    const item = ITEMS[itemId];
+    if (!item || !state.inventory[itemId] || state.inventory[itemId] <= 0) return;
+    state.inventory[itemId]--;
+    this.lockControls(`📜 祭出【${item.name}】！`);
+
+    if (item.category === 'heal') {
+      audio.playHeal();
+      this.vfx.healGlow('#dock-hero-avatar');
+      state.partyIds.forEach(id => {
+        const u = state.units[id];
+        if (u.hp <= 0) return;
+        const st = getComputedStats(state, id);
+        if (item.hp) u.hp = Math.min(st.maxHp, u.hp + item.hp);
+        if (item.mp) u.mp = Math.min(st.maxMp, u.mp + item.mp);
+      });
+      this.setTicker(`💚 饮下【${item.name}】，我方全员精气神大振！`, 'combo');
+      this.renderDock();
+      this.schedule(() => this.afterPlayerAction(), 560);
+      return;
+    }
+
+    // 一次性强力符箓
+    this.ensureValidTarget();
+    const targets = item.targetAll
+      ? this.enemies.map((e, i) => (e.hp > 0 ? i : -1)).filter(i => i >= 0)
+      : [this.selectedEnemyIdx];
+
+    audio.playSlash(true);
+    this.triggerHitstop(65);
+    this.triggerScreenShake(true);
+    targets.forEach(eIdx => {
+      const en = this.enemies[eIdx];
+      const dmg = Math.max(40, Math.round(item.power * (en.broken ? 1.5 : 1.0)));
+      en.hp = Math.max(0, en.hp - dmg);
+      en.posture = Math.max(0, en.posture - 30);
+      this.vfx.slashImpact(`[data-enemy-idx="${eIdx}"] .stage-enemy-body`, item.element || 'fire', true, 3);
+      this.triggerEnemyHitVisual(eIdx, true);
+      this.spawnStageFloat(eIdx, `符箓 -${dmg}`, 'mega');
+    });
+    this.setTicker(`🔥 祭出绝品【${item.name}】，灵符轰鸣重创敌阵！`, 'combo');
+    this.renderStage();
+    this.schedule(() => this.afterPlayerAction(), 640);
+  }
+
+  afterPlayerAction() {
+    if (this.ended || this.checkBattleEnd()) return;
+    this.actionsLeft--;
+    if (this.actionsLeft > 0) {
+      this.busy = false;
+      this.renderStage();
+      this.renderDock();
+      return;
+    }
+    // 我方连斩回合结束 → 进入敌方反击（触发【危】见切弹反或【雅斗破阵】！）
+    this.startEnemyPhase();
+  }
+
+  startEnemyPhase() {
+    if (this.ended || this.checkBattleEnd()) return;
+    const aliveEnemies = this.enemies.map((e, i) => ({ en: e, idx: i })).filter(x => x.en.hp > 0);
+    if (aliveEnemies.length === 0) return;
+
+    this.lockControls('⚠ 敌方伺机反击！准备【见切弹反】！');
+
+    const runEnemySeq = (seqIdx) => {
+      if (this.ended || this.checkBattleEnd()) return;
+      if (seqIdx >= aliveEnemies.length) {
+        this.round++;
+        this.startPlayerPhase();
+        return;
+      }
+
+      const { en, idx } = aliveEnemies[seqIdx];
+      if (en.hp <= 0) {
+        runEnemySeq(seqIdx + 1);
+        return;
+      }
+
+      // 破防状态的敌人本回合跳过攻击并恢复一半架势
+      if (en.broken) {
+        en.broken = false;
+        en.posture = Math.round(en.maxPosture * 0.65);
+        this.setTicker(`★ ${en.name} 仍在破防硬直中，无法出手！趁势追击！`, 'combo');
+        this.renderStage();
+        this.schedule(() => runEnemySeq(seqIdx + 1), 650);
+        return;
+      }
+
+      // 强敌 / Boss 血量低于 70% 时触发一次【雅斗 · 破阵拆招】（致敬《江南才子唐伯虎》！）
+      if (!en.duelTriggered && (en.isBoss || en.maxHp >= 150) && en.hp <= en.maxHp * 0.72) {
+        en.duelTriggered = true;
+        this.startWittyDuel(idx, () => runEnemySeq(seqIdx + 1));
+        return;
+      }
+
+      // 普通/重击出手 → 弹出红色【危】收缩光环，玩家亲自【见切弹反】！
+      this.startParryWindow(idx, () => runEnemySeq(seqIdx + 1));
+    };
+
+    this.schedule(() => runEnemySeq(0), 420);
+  }
+
+  /** 交互演武 ②：敌方攻击【危】见切弹反光环 */
+  startParryWindow(enemyIdx, onDone) {
+    const en = this.enemies[enemyIdx];
+    const enemyEl = document.querySelector(`[data-enemy-idx="${enemyIdx}"]`);
+    if (enemyEl) enemyEl.classList.add('enemy-charging');
+    audio.playWarn();
+    this.setTicker(`⚠ 【危】${en.name} 杀招袭来！红环贴合金圈瞬间轻触 / 按空格【见切弹反】！`, 'warn');
+
+    if (this.easyMode) {
+      this.schedule(() => {
+        if (enemyEl) enemyEl.classList.remove('enemy-charging');
+        this.applyParryOutcome(enemyIdx, 'perfect', onDone);
+      }, 480);
+      return;
+    }
+
+    this.els.parryOverlay.classList.remove('hidden');
+    const startTime = performance.now();
+    const duration = 1150;
+    const state = { progress: 0, enemyIdx, onDone, raf: null };
+    this.activeParry = state;
+
+    const tick = (now) => {
+      if (this.activeParry !== state || this.ended) return;
+      const p = Math.min(1, (now - startTime) / duration);
+      state.progress = p;
+      // 外环从 scale 2.35 收缩到 0.72（最佳弹反金圈在 p = 0.68 ~ 0.90）
+      const scale = 2.35 - p * 1.63;
+      this.els.parryRingOuter.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      if (p >= 1) {
+        this.resolveParryPress(true);
+        return;
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  resolveParryPress(missed = false) {
+    const st = this.activeParry;
+    if (!st) return;
+    if (st.raf) cancelAnimationFrame(st.raf);
+    this.activeParry = null;
+    this.els.parryOverlay.classList.add('hidden');
+
+    const enemyEl = document.querySelector(`[data-enemy-idx="${st.enemyIdx}"]`);
+    if (enemyEl) enemyEl.classList.remove('enemy-charging');
+
+    let result = 'hit';
+    if (!missed) {
+      if (st.progress >= 0.64 && st.progress <= 0.94) result = 'perfect';
+      else if (st.progress >= 0.40) result = 'block';
+    }
+    this.applyParryOutcome(st.enemyIdx, result, st.onDone);
+  }
+
+  applyParryOutcome(enemyIdx, result, onDone) {
+    if (this.ended) return;
+    const state = this.cb.getState();
+    const en = this.enemies[enemyIdx];
+    const hero = state.units.jinli;
+    const heroSt = getComputedStats(state, 'jinli');
+    const enemySel = `[data-enemy-idx="${enemyIdx}"] .stage-enemy-body`;
+
+    if (result === 'perfect') {
+      // ⚡ 完美见切弹反！
+      audio.playParry();
+      this.triggerHitstop(70);
+      this.vfx.parrySparks(enemySel);
+      this.triggerScreenShake(true);
+
+      // 反震敌方巨额架势 + 回复女主真气
+      const counterPosture = 42;
+      en.posture = Math.max(0, en.posture - counterPosture);
+      hero.mp = Math.min(heroSt.maxMp, hero.mp + 10);
+      this.spawnStageFloat(enemyIdx, '⚡ 见切弹反！', 'parry');
+
+      if (en.posture === 0 && !en.broken) {
+        en.broken = true;
+        this.vfx.breakBurst(enemySel);
+        audio.playBreak();
+        this.spawnStageFloat(enemyIdx, '★ 反震破防！', 'break');
+      }
+
+      // 挑选一位同行最高好感的男主发动【护花反击 Cut-in】！
+      const aliveAllies = state.partyIds.filter(id => id !== 'jinli' && state.units[id].hp > 0);
+      if (aliveAllies.length > 0 && en.hp > 0) {
+        aliveAllies.sort((a, b) => (state.affinity[b] || 0) - (state.affinity[a] || 0));
+        const saviorId = aliveAllies[0];
+        const sTpl = CHARACTER_TEMPLATES[saviorId];
+        const sSt = getComputedStats(state, saviorId);
+        const counterDmg = Math.max(24, Math.round(Math.max(sSt.atk, sSt.mag) * 1.45));
+
+        this.setTicker(`⚡【完美见切！】叮锵火星四溅，零伤弹开 ${en.name}！${sTpl.name} 闪身护花反击！`, 'combo');
+        this.renderStage();
+        this.renderDock();
+
+        this.playCutIn(saviorId, '见切护花 · 反击斩', () => {
+          en.hp = Math.max(0, en.hp - counterDmg);
+          audio.playSlash(true);
+          this.vfx.slashImpact(enemySel, sTpl.element, true, 2);
+          this.triggerEnemyHitVisual(enemyIdx, true);
+          this.spawnStageFloat(enemyIdx, `护花 -${counterDmg}`, 'mega');
+          this.setTicker(`♥ ${sTpl.name} 护花反击命中 ${en.name}（-${counterDmg}），真气 +10！`, 'combo');
+          this.renderStage();
+          this.schedule(onDone, 580);
+        });
+        return;
+      }
+
+      this.setTicker(`⚡【完美见切！】零伤弹开 ${en.name}，反震削减架势并回气 +10！`, 'combo');
+      this.renderStage();
+      this.renderDock();
+      this.schedule(onDone, 620);
+      return;
+    }
+
+    // 格挡或正面承伤
+    const atkVal = en.usesMagic ? en.mag : en.atk;
+    let dmg = Math.max(8, Math.round((atkVal * 1.42 - heroSt.def * 0.55) * (0.92 + Math.random() * 0.16)));
+    if (result === 'block') {
+      dmg = Math.max(4, Math.round(dmg * 0.38));
+      audio.playClick();
+      this.vfx.parrySparks('#dock-hero-avatar');
+      this.setTicker(`🛡【稳健格挡】化去大半力道，苏妙瑞仅受 ${dmg} 点轻伤！`, '');
+    } else {
+      audio.playHit();
+      this.triggerScreenShake(false);
+      // 敌方重击打断我方连击
+      this.comboState = null;
+      this.highlightRing(null);
+      this.setTicker(`⚠ ${en.name} 攻势命中苏妙瑞，造成 ${dmg} 点伤害！`, 'warn');
+    }
+
+    hero.hp = Math.max(0, hero.hp - dmg);
+    // 轻微溅射一位随机同行男主以体现小队并肩作战
+    const allies = state.partyIds.filter(id => id !== 'jinli' && state.units[id].hp > 0);
+    if (result === 'hit' && allies.length > 0) {
+      const aid = allies[Math.floor(Math.random() * allies.length)];
+      state.units[aid].hp = Math.max(1, state.units[aid].hp - Math.round(dmg * 0.45));
+    }
+
+    this.renderDock();
+    this.schedule(onDone, 620);
+  }
+
+  /** 交互演武 ③：致敬《江南才子唐伯虎》【雅斗 · 破阵拆招】 */
+  startWittyDuel(enemyIdx, onDone) {
+    const en = this.enemies[enemyIdx];
+    const riddle = DUEL_RIDDLES[Math.floor(Math.random() * DUEL_RIDDLES.length)];
+    audio.playWarn();
+
+    this.els.duelPrompt.textContent = `【${en.name}】${riddle.prompt}`;
+    this.els.duelChoices.innerHTML = '';
+    this.els.duelOverlay.classList.remove('hidden');
+
+    const startTime = performance.now();
+    const limit = 6500;
+    const state = { raf: null, done: false };
+    this.activeDuel = state;
+
+    const finishDuel = (success) => {
+      if (state.done) return;
+      state.done = true;
+      if (state.raf) cancelAnimationFrame(state.raf);
+      this.activeDuel = null;
+      this.els.duelOverlay.classList.add('hidden');
+
+      const enemySel = `[data-enemy-idx="${enemyIdx}"] .stage-enemy-body`;
+      if (success) {
+        audio.playBreak();
+        this.triggerHitstop(75);
+        this.triggerScreenShake(true);
+        this.vfx.breakBurst(enemySel);
+        const dmg = Math.round(en.maxHp * 0.22);
+        en.hp = Math.max(0, en.hp - dmg);
+        en.posture = 0;
+        en.broken = true;
+        this.spawnStageFloat(enemyIdx, `✦ 破阵 -${dmg}`, 'break');
+        this.setTicker(`✦【雅斗破阵成功！】一语道破 ${en.name} 阵眼，炸碎杀招并直接破防（-${dmg}）！`, 'combo');
+        this.renderStage();
+      } else {
+        this.applyParryOutcome(enemyIdx, 'hit', onDone);
+        return;
+      }
+      this.schedule(onDone, 780);
+    };
+
+    riddle.choices.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'duel-choice-btn';
+      btn.textContent = ch.label;
+      btn.addEventListener('click', () => finishDuel(ch.correct));
+      this.els.duelChoices.appendChild(btn);
+    });
+
+    const tick = (now) => {
+      if (this.activeDuel !== state || this.ended) return;
+      const pct = Math.max(0, 1 - (now - startTime) / limit);
+      this.els.duelTimerFill.style.width = `${(pct * 100).toFixed(1)}%`;
+      if (pct <= 0) {
+        finishDuel(this.easyMode);
+        return;
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  /** 推进五行相生连击并展示书法铭文横幅 */
   advanceCombo(element, targetIdx) {
     if (!element || element === 'none') {
       this.comboState = null;
       this.highlightRing(null);
       return 1;
     }
-    const nextCount = this.predictCombo(element, targetIdx);
-    this.comboState = { targetIdx, lastElement: element, count: nextCount };
+
+    if (this.comboState && this.comboState.targetIdx === targetIdx) {
+      const needed = ELEMENTS[this.comboState.lastElement]?.next;
+      if (needed === element) {
+        this.comboState.count = Math.min(5, this.comboState.count + 1);
+        this.comboState.lastElement = element;
+        this.highlightRing(element);
+        this.showComboBanner(this.comboState.count, element);
+        return this.comboState.count;
+      }
+    }
+
+    this.comboState = { targetIdx, lastElement: element, count: 1 };
     this.highlightRing(element);
-    return nextCount;
+    return 1;
   }
 
-  executeEnemyTurn(eIdx) {
-    if (this.ended) return;
-    const en = this.enemies[eIdx];
-    const state = this.cb.getState();
-
-    if (this.comboState && this.comboState.count >= 1) {
-      this.comboState = null;
-      this.highlightRing(null);
-    }
-
-    const aliveAllies = state.partyIds.filter(id => state.units[id].hp > 0);
-    if (aliveAllies.length === 0) {
-      this.finishCurrentTurn();
-      return;
-    }
-
-    this.pendingFx.push({ type: 'lunge', side: 'enemy', idOrIdx: eIdx, cls: 'lunge-left' });
-
-    const frontAlive = aliveAllies.filter(id => state.units[id].row === 'front');
-    const pool = (frontAlive.length > 0 && !en.usesMagic) ? frontAlive : aliveAllies;
-
-    if (en.isBoss && Math.random() < 0.35) {
-      audio.playHit();
-      this.triggerScreenShake();
-      aliveAllies.forEach(tid => {
-        const tu = state.units[tid];
-        const tst = getComputedStats(state, tid);
-        let dmg = Math.max(10, Math.round(en.mag * 1.15 - tst.def * 0.5));
-        if (this.defendingIds.has(tid)) dmg = Math.round(dmg * 0.55);
-        tu.hp = Math.max(0, tu.hp - dmg);
-        this.shakeUnit('ally', tid);
-        this.spawnFloat('ally', tid, `-${dmg}`, '');
-        this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: tid, element: 'fire', combo: 2 });
-      });
-      this.log(`⚠ ${en.name} 施放【劫火焚天】，席卷我方全体！我方连击中断！`, 'warn-log');
-    } else {
-      const targetId = pool[Math.floor(Math.random() * pool.length)];
-      const tu = state.units[targetId];
-      const tst = getComputedStats(state, targetId);
-      const atkVal = en.usesMagic ? en.mag : en.atk;
-      let dmg = Math.max(8, Math.round((atkVal * 1.45 - tst.def * 0.6) * (0.9 + Math.random() * 0.2)));
-      if (this.defendingIds.has(targetId)) dmg = Math.round(dmg * 0.5);
-      tu.hp = Math.max(0, tu.hp - dmg);
-      audio.playHit();
-      this.shakeUnit('ally', targetId);
-      this.spawnFloat('ally', targetId, `-${dmg}`, '');
-      this.pendingFx.push({ type: 'vfx', side: 'ally', idOrIdx: targetId, element: en.element, combo: 1 });
-      this.log(`${en.name} 突袭 ${CHARACTER_TEMPLATES[targetId].name}，造成 ${dmg} 点伤害！`, 'warn-log');
-    }
-
-    this.finishCurrentTurn();
+  showComboBanner(count, element) {
+    const mult = COMBO_MULTIPLIERS[count] || 1.0;
+    const phrase = ELEMENTS[element]?.comboPhrase || '五行相生';
+    this.els.comboCount.textContent = `${CN_NUM[count] || count}连 · ${phrase}`;
+    this.els.comboDesc.textContent = `五行相生共鸣 · 伤害 ×${mult.toFixed(2)}`;
+    this.els.comboBanner.classList.remove('hidden');
+    this.els.comboBanner.classList.remove('pop');
+    void this.els.comboBanner.offsetWidth;
+    this.els.comboBanner.classList.add('pop');
+    this.schedule(() => this.els.comboBanner.classList.add('hidden'), 1450);
   }
 
-  findMostInjuredAlly() {
-    const state = this.cb.getState();
-    let bestId = state.partyIds[0];
-    let lowestRatio = 2;
-    state.partyIds.forEach(id => {
-      const u = state.units[id];
-      if (u.hp > 0) {
-        const st = getComputedStats(state, id);
-        const ratio = u.hp / st.maxHp;
-        if (ratio < lowestRatio) {
-          lowestRatio = ratio;
-          bestId = id;
-        }
-      }
-    });
-    return bestId;
-  }
-
-  finishCurrentTurn() {
-    if (this.turnQueue[this.turnCursor]) this.turnQueue[this.turnCursor].done = true;
-    this.turnCursor++;
-    this.renderArena();
-    this.flushFx();
-    setTimeout(() => this.processNextTurn(), 720);
-  }
-
-  flushFx() {
-    const queue = this.pendingFx.splice(0, this.pendingFx.length);
-    queue.forEach(fx => {
-      const sel = fx.side === 'ally' ? `[data-unit-id="${fx.idOrIdx}"]` : `[data-enemy-idx="${fx.idOrIdx}"]`;
-      const el = document.querySelector(sel);
-      if (fx.type === 'vfx') {
-        const vfxTarget = fx.side === 'enemy' ? `${sel} .enemy-portrait-wrap` : sel;
-        this.vfx.burst(document.querySelector(vfxTarget) ? vfxTarget : sel, fx.element, fx.combo);
-        return;
-      }
-      if (!el) return;
-      if (fx.type === 'shake') {
-        el.classList.remove('hit-shake');
-        void el.offsetWidth;
-        el.classList.add('hit-shake');
-      } else if (fx.type === 'lunge') {
-        el.classList.remove('lunge-right', 'lunge-left');
-        void el.offsetWidth;
-        el.classList.add(fx.cls);
-      } else if (fx.type === 'float') {
-        const span = document.createElement('span');
-        span.className = `dmg-float ${fx.cls || ''}`;
-        span.textContent = fx.text;
-        const anchor = fx.side === 'enemy' ? (el.querySelector('.enemy-portrait-wrap') || el) : el;
-        anchor.appendChild(span);
-        setTimeout(() => span.remove(), 980);
-      }
+  highlightRing(activeElement) {
+    document.querySelectorAll('.ring-chain .el-tag').forEach(tag => {
+      tag.classList.toggle('ring-active', tag.dataset.el === activeElement);
     });
   }
 
-  triggerScreenShake() {
+  /** 65ms 商业动作游戏顿帧（Hitstop） */
+  triggerHitstop(ms = 65) {
     if (!this.els.arena) return;
-    this.els.arena.classList.remove('stage-shake');
+    this.els.arena.classList.add('hitstop');
+    setTimeout(() => {
+      this.els.arena?.classList.remove('hitstop');
+    }, ms);
+  }
+
+  triggerEnemyHitVisual(eIdx, heavy = false) {
+    const el = document.querySelector(`[data-enemy-idx="${eIdx}"] .stage-enemy-body`);
+    if (!el) return;
+    el.classList.remove('enemy-hit-light', 'enemy-hit-heavy');
+    void el.offsetWidth;
+    el.classList.add(heavy ? 'enemy-hit-heavy' : 'enemy-hit-light');
+  }
+
+  spawnStageFloat(eIdx, text, cls = '') {
+    const anchor = document.querySelector(`[data-enemy-idx="${eIdx}"] .stage-enemy-body`);
+    if (!anchor) return;
+    const span = document.createElement('span');
+    span.className = `dmg-float ${cls}`;
+    span.textContent = text;
+    anchor.appendChild(span);
+    setTimeout(() => span.remove(), 1050);
+  }
+
+  triggerScreenShake(heavy = false) {
+    if (!this.els.arena) return;
+    this.els.arena.classList.remove('stage-shake', 'stage-shake-heavy');
     void this.els.arena.offsetWidth;
-    this.els.arena.classList.add('stage-shake');
+    this.els.arena.classList.add(heavy ? 'stage-shake-heavy' : 'stage-shake');
   }
 
   checkBattleEnd() {
     if (this.ended) return true;
     const state = this.cb.getState();
     const allEnemiesDead = this.enemies.every(e => e.hp <= 0);
-    const allAlliesDead = state.partyIds.every(id => state.units[id].hp <= 0);
+    const heroDead = state.units.jinli.hp <= 0;
 
     if (allEnemiesDead) {
       this.ended = true;
-      this.disableCommands('🎉 战斗胜利！正在结算…');
+      this.busy = true;
+      this.clearAllTimers();
+      this.hideAllOverlays();
+      audio.playLevelUp();
+
       const totalExp = this.enemies.reduce((s, e) => s + e.exp, 0);
       const totalGold = this.enemies.reduce((s, e) => s + e.gold, 0);
       state.gold += totalGold;
-      const newlyReady = applyBattleExp(state, totalExp);
-      audio.playLevelUp();
+      const readyNow = applyBattleExp(state, totalExp);
 
-      this.log(`🎉 战斗胜利！获得战利银两 ${totalGold} 两，全员经验倒计减少 ${totalExp}！`, 'combo-log');
-      if (newlyReady.length > 0) {
-        this.cb.showToast(`★ ${newlyReady.join('、')} 经验已满！回【归云客栈】投宿即可升级！`, 'gold');
+      this.setTicker(`🎉 胜负已分！获银两 ${totalGold} 两、历练经验 ${totalExp} 点！`, 'combo');
+      this.cb.showToast(`🎉 酣战凯旋！获 ${totalGold} 两银两，全队经验 +${totalExp}！`, 'gold');
+      if (readyNow.length > 0) {
+        setTimeout(() => {
+          this.cb.showToast(`★ ${readyNow.map(id => CHARACTER_TEMPLATES[id].name).join('、')} 经验已满，回归云客栈投宿即可升级！`, 'gold');
+        }, 700);
       }
 
-      const cb = this.onFinish;
+      const finishCb = this.onFinish;
       this.onFinish = null;
       setTimeout(() => {
-        if (cb) cb({ won: true, totalExp, totalGold, newlyReady });
-      }, 980);
+        if (finishCb) finishCb({ won: true, totalExp, totalGold });
+      }, 1250);
       return true;
     }
 
-    if (allAlliesDead) {
+    if (heroDead) {
       this.ended = true;
-      this.disableCommands('全员退回客栈休整…');
+      this.busy = true;
+      this.clearAllTimers();
+      this.hideAllOverlays();
+      this.setTicker('⚠ 苏妙瑞气血耗尽，众男主急忙护你退回客栈休整……', 'warn');
       state.partyIds.forEach(id => {
         const st = getComputedStats(state, id);
-        state.units[id].hp = Math.max(1, Math.round(st.maxHp * 0.6));
+        state.units[id].hp = Math.max(1, Math.round(st.maxHp * 0.55));
       });
-      this.log('全员力竭败退，幸得乡邻护送返回归云客栈休整……', 'warn-log');
-      const cb = this.onFinish;
+      const finishCb = this.onFinish;
       this.onFinish = null;
       setTimeout(() => {
-        if (cb) cb({ won: false });
-      }, 1000);
+        if (finishCb) finishCb({ won: false });
+      }, 1300);
       return true;
     }
 
     return false;
-  }
-
-  highlightRing(activeEl) {
-    document.querySelectorAll('.wuxing-ring-hint .el-tag').forEach(tag => {
-      tag.classList.toggle('lit', activeEl && tag.dataset.el === activeEl);
-    });
-  }
-
-  showComboBanner(count, mult, elementKey) {
-    const phrase = count >= 5 ? '五连 · 五行归元！' : `${CN_NUM[count] || count}连 · ${ELEMENTS[elementKey]?.comboPhrase || '五行相生'}`;
-    this.els.comboCount.textContent = phrase;
-    this.els.comboDesc.textContent = `五行相生共鸣 · 伤害 ×${mult.toFixed(2)}`;
-    this.els.comboBanner.classList.remove('hidden');
-    clearTimeout(this.comboHideTimer);
-    this.comboHideTimer = setTimeout(() => this.hideComboBanner(), 1500);
-  }
-
-  hideComboBanner() { this.els.comboBanner.classList.add('hidden'); }
-  shakeUnit(side, idOrIdx) { this.pendingFx.push({ type: 'shake', side, idOrIdx }); }
-  spawnFloat(side, idOrIdx, text, cls) { this.pendingFx.push({ type: 'float', side, idOrIdx, text, cls }); }
-
-  log(msg, cls = '') {
-    const p = document.createElement('p');
-    if (cls) p.className = cls;
-    p.textContent = msg;
-    this.els.log.appendChild(p);
-    this.els.log.scrollTop = this.els.log.scrollHeight;
   }
 }

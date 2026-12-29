@@ -1,6 +1,6 @@
 /**
  * 《红泪 · 朱砂渡（红颜侠女篇）》全新五姓五派完整多分支剧本
- * 女主苏锦璃 × 5 位毫无血缘、性格与阵营鲜明区分的男主：
+ * 女主苏妙瑞 × 5 位毫无血缘、性格与阵营鲜明区分的男主：
  * 1. 霍赤阳（19岁 · 镇远镖局傲娇直球少主）
  * 2. 顾青舟（34岁 · 醉月酒坊儒雅熟龄大叔，本作唯一大叔）
  * 3. 温素衡（21岁 · 济世药庐温润微腹黑医痴）
@@ -19,7 +19,7 @@ export const STORY_SCENES = {
     lines: [
       { speaker: 'narrator', text: '暮秋时节，江南水乡“朱砂渡”枫叶似火，运河上画舫红灯次第亮起，桂花甜香与酒旗风声交织在青石长街。' },
       { speaker: 'jinli', sprites: ['jinli'], text: '呼……走了三天山路，总算见到热热闹闹的江南古镇啦！师父让我下山红尘炼心，可当务之急，分明是先买两笼蟹粉小笼填饱肚子！' },
-      { speaker: 'narrator', sprites: ['jinli'], fx: 'shake', text: '话音刚落，街口一骑红影翻身跃下，一个身着红金劲装、眉眼飞扬的少年郎正扛着镖箱急奔，恰好与盯着点心铺发呆的苏锦璃撞了个满怀！' },
+      { speaker: 'narrator', sprites: ['jinli'], fx: 'shake', text: '话音刚落，街口一骑红影翻身跃下，一个身着红金劲装、眉眼飞扬的少年郎正扛着镖箱急奔，恰好与盯着点心铺发呆的苏妙瑞撞了个满怀！' },
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喂！哪来的小丫头走路只盯着包子铺看呀？差点害我镇远镖局这一箱上等杭绸摔进河里！' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '谁只看包子铺了！明明是你扛着箱子像阵火风似的乱冲……哎呀，我的袖口勾到你的铜箱角，扯出好大一道口子！' },
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '（瞥见你被扯破的衣袖，桀骜的眉头立刻微微一蹙，耳根悄悄发红）嘶……我霍赤阳走镖向来赏罚分明，撞坏姑娘衣裳算我镇远镖局理亏！走，前头就是“醉月酒坊”，我先请你吃顿好的压压惊，再赔你一身新料子！' },
@@ -91,7 +91,7 @@ export const STORY_SCENES = {
         ]
       },
       { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], fx: 'flash', text: '（笑意忽收，深邃目光凝在你胸前红玉佩上）……且慢。苏姑娘，你颈间那枚古玉竟在泛光？霍少爷、温少主，你们各自家传的青龙、白虎红玉，是不是也在发烫？' },
-      { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], fx: 'flash', text: '话音刚落，镇远镖局的青龙红玉、醉月酒坊的朱雀红玉、济世药庐的白虎红玉竟同时亮起微光，与苏锦璃的赤泪古玉遥相呼应！' },
+      { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], fx: 'flash', text: '话音刚落，镇远镖局的青龙红玉、醉月酒坊的朱雀红玉、济世药庐的白虎红玉竟同时亮起微光，与苏妙瑞的赤泪古玉遥相呼应！' },
       { speaker: 'suheng', sprites: ['suheng', 'qingzhou'], text: '古籍记载四象红玉互不相干，唯独宿缘之人现世才会共鸣……看来近来城外“玄煞族”频繁作乱，正是冲着这几块玉来的。' },
       { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '（语气温沉却令人无比安心）虽说我们几家平日各行其道，但既为四象守护者，又遇上了苏姑娘，便该暂且联手。你若不嫌弃，今后白日可在【百晓万事坊】接委托历练，平时也可随时去镖局、酒坊、药庐寻我们——有我顾青舟在，绝不让你在朱砂渡受半点委屈。' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '太好啦！行侠仗义本就是我辈分内事，更何况能和这么有意思的几位豪杰结伴同行，这趟江湖我闯定了！' },
@@ -116,7 +116,7 @@ export const STORY_SCENES = {
             label: '去【济世药庐】帮温素衡分拣草药',
             effects: { affinity: { suheng: 8 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '药庐平日谢绝外客，唯独对锦璃随时敞开大门。明日上了阵，你尽管在前排大展拳脚，我在后排寸步不离护着你的气血便是。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '药庐平日谢绝外客，唯独对妙瑞随时敞开大门。明日上了阵，你尽管在前排大展拳脚，我在后排寸步不离护着你的气血便是。' }
             ]
           }
         ]
@@ -132,8 +132,8 @@ export const STORY_SCENES = {
     loc: '青莲渡口 · 河滩',
     bg: 'assets/images/bg_pier_night.jpg',
     lines: [
-      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '锦璃，请靠我近些。这河滩寒雾透着阴邪，似乎是水魅作祟——若待会儿溅湿衣裳着了凉，我可会心疼的。' },
-      { speaker: 'chiyang', sprites: ['chiyang', 'suheng'], text: '啧，温素衡你说话能不能别这么肉麻？苏锦璃，跟我上，先干翻这群水鬼！' }
+      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞，请靠我近些。这河滩寒雾透着阴邪，似乎是水魅作祟——若待会儿溅湿衣裳着了凉，我可会心疼的。' },
+      { speaker: 'chiyang', sprites: ['chiyang', 'suheng'], text: '啧，温素衡你说话能不能别这么肉麻？苏妙瑞，跟我上，先干翻这群水鬼！' }
     ]
   },
   q_ch1_river_post: {
@@ -148,14 +148,14 @@ export const STORY_SCENES = {
             label: '“素衡对我这样好，我都快习惯依赖你了。”',
             effects: { affinity: { suheng: 10 }, flag: 'q_ch1_river_perfect' },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（眼底闪过一丝满足与偏执的微光，唇角温柔弯起）那便一直依赖我吧，锦璃——除了我，谁也照料不好你。（邻里感念河道复清，特赠额外谢礼 180 两！）' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（眼底闪过一丝满足与偏执的微光，唇角温柔弯起）那便一直依赖我吧，妙瑞——除了我，谁也照料不好你。（邻里感念河道复清，特赠额外谢礼 180 两！）' }
             ]
           },
           {
             label: '“谢谢素衡！这点水花可难不倒终南女侠！”',
             effects: { affinity: { suheng: 3 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '呵呵，锦璃英气十足，是我多虑了。咱们回城交差吧。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '呵呵，妙瑞英气十足，是我多虑了。咱们回城交差吧。' }
             ]
           }
         ]
@@ -221,9 +221,9 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_pier_night.jpg',
     unlockCg: 'bg_pier_night',
     lines: [
-      { speaker: 'narrator', sprites: ['shuangren', 'xuanlan'], text: '随着苏锦璃一记太极劲掌震碎黑雾，白衣剑客身形一震，冷灰色的眼眸终于恢复清明。' },
+      { speaker: 'narrator', sprites: ['shuangren', 'xuanlan'], text: '随着苏妙瑞一记太极劲掌震碎黑雾，白衣剑客身形一震，冷灰色的眼眸终于恢复清明。' },
       { speaker: 'shuangren', sprites: ['shuangren', 'jinli'], text: '（单膝点地，郑重抱拳，语气古板却字字铿锵）漠北孤鸿谷楚霜刃，竟遭玄煞妖人下蛊沦为傀儡！苏姑娘救命之恩重如泰山——从此霜刃人剑皆归姑娘差遣，赴汤蹈火，绝无二话！' },
-      { speaker: 'chiyang', sprites: ['chiyang', 'shuangren'], text: '喂喂！塞外来的木头，什么叫人剑皆归她差遣啊，保护锦璃哪轮得到你抢先！……不过刚才那一剑确实够快，算你入伙！' },
+      { speaker: 'chiyang', sprites: ['chiyang', 'shuangren'], text: '喂喂！塞外来的木头，什么叫人剑皆归她差遣啊，保护妙瑞哪轮得到你抢先！……不过刚才那一剑确实够快，算你入伙！' },
       { speaker: 'shuangren', sprites: ['chiyang', 'shuangren'], text: '（极其认真地朝霍赤阳点头）霍少主放心，在下不善言辞，只负责砍杀强敌与听从苏姑娘吩咐。' },
       { speaker: 'xuanlan', sprites: ['xuanlan', 'jinli'], text: '（负手轻掸袍角灰尘，星眸淡淡瞥你一眼）灵枢占星阁，谢玄澜。方才算你还有几分悟性——若哪日不想再像无头苍蝇般乱撞，便来占星阁找我。记住，进门前擦干净鞋底尘土。' },
       { speaker: 'narrator', text: '【漠北孤鸿剑客 · 楚霜刃正式加入队伍！】【第一章完 · 进入第二章：古渡迷雾深】提示：楚霜刃不入五行连击环但单体暴击极高，别忘了去【队伍阵型】调整前后排站位！' }
@@ -237,7 +237,7 @@ export const STORY_SCENES = {
     loc: '朱砂长街 · 茶行码头',
     bg: 'assets/images/bg_town.jpg',
     lines: [
-      { speaker: 'qingzhou', sprites: ['qingzhou', 'shuangren'], text: '茶行托付押运的是【明前龙井与沉香木】。霜刃兄弟与小锦璃护好货车，莫让山匪惊着她。' },
+      { speaker: 'qingzhou', sprites: ['qingzhou', 'shuangren'], text: '茶行托付押运的是【明前龙井与沉香木】。霜刃兄弟与小妙瑞护好货车，莫让山匪惊着她。' },
       { speaker: 'shuangren', sprites: ['qingzhou', 'shuangren'], text: '得令。贼寇敢近苏姑娘三步，霜刃一剑断之。' }
     ]
   },
@@ -285,10 +285,10 @@ export const STORY_SCENES = {
     cg: 'assets/images/cg_crimson_tear.jpg',
     unlockCg: 'cg_crimson_tear',
     lines: [
-      { speaker: 'narrator', text: '击败玄煞黑袍长老后，青龙、朱雀、白虎、玄武四枚红玉与苏锦璃胸前的古玉同时绽放绯红光华，将六人牵入八百年前的记忆长河！' },
+      { speaker: 'narrator', text: '击败玄煞黑袍长老后，青龙、朱雀、白虎、玄武四枚红玉与苏妙瑞胸前的古玉同时绽放绯红光华，将六人牵入八百年前的记忆长河！' },
       { speaker: 'narrator', text: '原来八百年前，天地大旱、玄煞焰帝因痛失所爱化悲愤为劫火。唯有当年一位终南女侠与四象守护者以赤诚之心化作“赤泪玉髓”，才将焰帝残魂封印于朱砂渡下。' },
-      { speaker: 'xuanlan', sprites: ['xuanlan', 'jinli'], text: '（凝视空中悬浮的赤泪玉髓，清冷嗓音少见地柔和下来）苏锦璃……你的前世，正是当年立誓化解焰帝执念的终南剑姬。如今五方归位，从今日起我便与你们同行——免得你把这盘八百年的棋走砸了。' },
-      { speaker: 'qingzhou', sprites: ['qingzhou', 'chiyang', 'suheng'], text: '镖局、酒坊、药庐、占星阁、孤鸿谷——平日素不相干的五路人马，倒全为了你一个小女侠聚齐了。放心吧锦璃，这一战我们五人绝不会让你孤单。' },
+      { speaker: 'xuanlan', sprites: ['xuanlan', 'jinli'], text: '（凝视空中悬浮的赤泪玉髓，清冷嗓音少见地柔和下来）苏妙瑞……你的前世，正是当年立誓化解焰帝执念的终南剑姬。如今五方归位，从今日起我便与你们同行——免得你把这盘八百年的棋走砸了。' },
+      { speaker: 'qingzhou', sprites: ['qingzhou', 'chiyang', 'suheng'], text: '镖局、酒坊、药庐、占星阁、孤鸿谷——平日素不相干的五路人马，倒全为了你一个小女侠聚齐了。放心吧妙瑞，这一战我们五人绝不会让你孤单。' },
       { speaker: 'narrator', text: '【清冷天才卦师 · 谢玄澜正式加入队伍！】【木→火→土→金→水 完整五行五连击解锁！】【第二章完 · 进入第三章：赤泪前尘录】' }
     ]
   },
@@ -316,7 +316,7 @@ export const STORY_SCENES = {
             label: '送给镖局少主【霍赤阳】——配他鲜衣怒马正相宜',
             effects: { affinity: { chiyang: 18 }, flag: 'q_ch3_pearl_perfect' },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '给、给我的？！苏锦璃，你可知道在咱们江南送男子随身明珠意味着什么……笨蛋，我霍赤阳收下了，这辈子都不许反悔！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '给、给我的？！苏妙瑞，你可知道在咱们江南送男子随身明珠意味着什么……笨蛋，我霍赤阳收下了，这辈子都不许反悔！' }
             ]
           },
           {
@@ -330,7 +330,7 @@ export const STORY_SCENES = {
             label: '送给腹黑医痴【温素衡】——愿君岁岁长安',
             effects: { affinity: { suheng: 18 }, flag: 'q_ch3_pearl_perfect' },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（指尖摩挲明珠，眼底漾开既温柔又炽烈的光）锦璃亲手所赠，胜过世间万般灵药。既然给了我，你的心往后便只能归我温素衡一人了。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（指尖摩挲明珠，眼底漾开既温柔又炽烈的光）妙瑞亲手所赠，胜过世间万般灵药。既然给了我，你的心往后便只能归我温素衡一人了。' }
             ]
           },
           {
@@ -386,7 +386,7 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_pier_night.jpg',
     lines: [
       { speaker: 'xuanlan', sprites: ['xuanlan', 'jinli'], text: '玄煞外围伏兵已清。明日月圆，便是与焰帝残魂的最终决战——今夜早些歇息，别明天连拳都握不稳。' },
-      { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '锦璃，大战在即，今晚也该去向你心里最牵挂的那个人，说一句心里话了。' }
+      { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '妙瑞，大战在即，今晚也该去向你心里最牵挂的那个人，说一句心里话了。' }
     ]
   },
 
@@ -407,7 +407,7 @@ export const STORY_SCENES = {
             label: '去找镇远镖局少主【霍赤阳】——鲜衣怒马，炽热如初',
             effects: { flag: 'eve_target_chiyang', affinity: { chiyang: 6 } },
             nextLines: [
-              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '我就知道你会来找我！苏锦璃听好了：明天无论敌人多强，我霍赤阳都会挡在你前头。等打完这一仗，你不许再躲着我的心意了！' }
+              { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '我就知道你会来找我！苏妙瑞听好了：明天无论敌人多强，我霍赤阳都会挡在你前头。等打完这一仗，你不许再躲着我的心意了！' }
             ]
           },
           {
@@ -421,14 +421,14 @@ export const STORY_SCENES = {
             label: '去找济世药庐少主【温素衡】——杏林暖茶，独一份的偏爱',
             effects: { flag: 'eve_target_suheng', affinity: { suheng: 6 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '锦璃，这枚我亲手缝制的安神玉囊，请你贴身戴好。明日一战，你只需勇往直前；往后余生，我绝不会再把你让给任何人。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞，这枚我亲手缝制的安神玉囊，请你贴身戴好。明日一战，你只需勇往直前；往后余生，我绝不会再把你让给任何人。' }
             ]
           },
           {
             label: '去找灵枢天才卦师【谢玄澜】——嘴硬心软，唯卿逆天命',
             effects: { flag: 'eve_target_xuanlan', affinity: { xuanlan: 6 } },
             nextLines: [
-              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（星眸映着月色，难得卸下所有傲气，修长指尖轻扣住你的手指）我算尽天下天机，唯独在你身上输得一败涂地……苏锦璃，明日破劫之后，别再走了，留在占星阁陪我一辈子，好不好？' }
+              { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（星眸映着月色，难得卸下所有傲气，修长指尖轻扣住你的手指）我算尽天下天机，唯独在你身上输得一败涂地……苏妙瑞，明日破劫之后，别再走了，留在占星阁陪我一辈子，好不好？' }
             ]
           },
           {
@@ -459,7 +459,7 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_escort.jpg',
     unlockCg: 'bg_escort',
     lines: [
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喝！哈！——喂，苏锦璃，趴在镇远镖局墙头偷看本少爷练腿法干嘛？是不是觉得我走镖英姿帅呆了？' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喝！哈！——喂，苏妙瑞，趴在镇远镖局墙头偷看本少爷练腿法干嘛？是不是觉得我走镖英姿帅呆了？' },
       {
         choicePrompt: '少年擦着额角汗珠得意地冲你挑眉，你笑着回应：',
         choices: [
@@ -513,7 +513,7 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_winery.jpg',
     unlockCg: 'bg_winery',
     lines: [
-      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'close', text: '（34岁的醉月酒坊东家正摇扇启封一坛陈酿，见你探头进来，眼角漾开温醇宠溺的笑意）小锦璃的鼻子可真灵，这坛十年秋露桂花醉刚启封就寻过来了。来，替顾叔尝尝甜度合不合心意？' },
+      { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'close', text: '（34岁的醉月酒坊东家正摇扇启封一坛陈酿，见你探头进来，眼角漾开温醇宠溺的笑意）小妙瑞的鼻子可真灵，这坛十年秋露桂花醉刚启封就寻过来了。来，替顾叔尝尝甜度合不合心意？' },
       {
         choicePrompt: '他微微倾身替你斟酒，醇厚桂香混着熟男沉稳的松木气息萦绕身畔：',
         choices: [
@@ -547,7 +547,7 @@ export const STORY_SCENES = {
             label: '轻轻拉住他的衣袖：“有青舟叔在身边，再冷的夜风都变暖了。”',
             effects: { affinity: { qingzhou: 13 } },
             nextLines: [
-              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（耳畔传来他极轻的一声叹息，大掌顺势握紧你微凉的手）一口一个“青舟叔”，又偏要这样直白地撩拨我……锦璃，你可真叫我毫无招架之力。' }
+              { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（耳畔传来他极轻的一声叹息，大掌顺势握紧你微凉的手）一口一个“青舟叔”，又偏要这样直白地撩拨我……妙瑞，你可真叫我毫无招架之力。' }
             ]
           },
           {
@@ -566,7 +566,7 @@ export const STORY_SCENES = {
     loc: '济世药庐 · 晒药廊',
     bg: 'assets/images/bg_linhouse.jpg',
     lines: [
-      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '锦璃来得正好。今日门外好些闲人借口抓药想打听你的去向，都被我用几副极苦的黄连汤打发走了。来，喝这盅我专门为你小火煨的冰糖雪梨羹。' },
+      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞来得正好。今日门外好些闲人借口抓药想打听你的去向，都被我用几副极苦的黄连汤打发走了。来，喝这盅我专门为你小火煨的冰糖雪梨羹。' },
       {
         choicePrompt: '听出他温润笑声里藏着的一点小心思，你忍俊不禁地看着温素衡：',
         choices: [
@@ -574,14 +574,14 @@ export const STORY_SCENES = {
             label: '“原来素衡还会悄悄吃醋赶跑闲人呀？这甜汤真好喝！”',
             effects: { affinity: { suheng: 12 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（眸光微暗却笑得愈发温雅，轻声道）我从不掩饰自己的私心——若锦璃只喝我熬的汤、只进我药庐的门，我便心满意足了。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（眸光微暗却笑得愈发温雅，轻声道）我从不掩饰自己的私心——若妙瑞只喝我熬的汤、只进我药庐的门，我便心满意足了。' }
             ]
           },
           {
             label: '“喝完有力气了，我帮你一起把这几筐药材晒好吧！”',
             effects: { affinity: { suheng: 7 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '有锦璃陪着，再繁琐的炮制药材也成了世间乐事。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '有妙瑞陪着，再繁琐的炮制药材也成了世间乐事。' }
             ]
           }
         ]
@@ -601,7 +601,7 @@ export const STORY_SCENES = {
             label: '轻轻挽住他的手臂：“偏爱我又护短的素衡，其实超迷人的！”',
             effects: { affinity: { suheng: 13 } },
             nextLines: [
-              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（耳尖微红，反手稳稳扣紧你的指尖）只要锦璃不嫌我偏执，这双执针悬壶的手，永远只护着你一人。' }
+              { speaker: 'suheng', sprites: ['jinli', 'suheng'], fx: 'blush', text: '（耳尖微红，反手稳稳扣紧你的指尖）只要妙瑞不嫌我偏执，这双执针悬壶的手，永远只护着你一人。' }
             ]
           },
           {
@@ -621,7 +621,7 @@ export const STORY_SCENES = {
     bg: 'assets/images/bg_astrology.jpg',
     unlockCg: 'bg_astrology',
     lines: [
-      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'close', text: '（23岁的天才卦师正垂眸拨动青铜星仪，听见推门声连头也不抬，嗓音清冷带刺）进门踩到我刚画好的星尘线了。苏锦璃，你每天除了乱闯别人的清净地，就没有更雅致的事可做么？' },
+      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'close', text: '（23岁的天才卦师正垂眸拨动青铜星仪，听见推门声连头也不抬，嗓音清冷带刺）进门踩到我刚画好的星尘线了。苏妙瑞，你每天除了乱闯别人的清净地，就没有更雅致的事可做么？' },
       {
         choicePrompt: '明明嘴上嫌弃，案几上却早已摆着一盘刚温好的桂花糕与清茶，你眨眨眼回答：',
         choices: [
@@ -709,7 +709,7 @@ export const STORY_SCENES = {
             label: '“你眉眼放松笑起来的时候，比漫天月色还要迷人呢。”',
             effects: { affinity: { shuangren: 13 } },
             nextLines: [
-              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], fx: 'blush', text: '苏、苏锦璃！你怎可说出如此令我剑心大乱之语……可若对象是你，霜刃甘之如饴。' }
+              { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], fx: 'blush', text: '苏、苏妙瑞！你怎可说出如此令我剑心大乱之语……可若对象是你，霜刃甘之如饴。' }
             ]
           },
           {
@@ -733,7 +733,7 @@ export const STORY_SCENES = {
     unlockCg: 'end_chiyang',
     lines: [
       { speaker: 'narrator', text: '玄煞焰帝的百年执念终于在赤泪玉髓的暖光中烟消云散，朱砂渡重归风平浪静。' },
-      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '呼——总算大功告成啦！喂，苏锦璃，镇远镖局少夫人的位子我都替你空好了，你可不许赖账！' },
+      { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '呼——总算大功告成啦！喂，苏妙瑞，镇远镖局少夫人的位子我都替你空好了，你可不许赖账！' },
       { speaker: 'jinli', sprites: ['jinli', 'chiyang'], text: '哈哈，谁答应得这么快呀！说好了，往后一起押镖闯江湖，吵架你得先让着我、还要包揽一路糖炒栗子！' },
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'blush', text: '（得意又宠溺地牵紧你的手）一言为定！红衣少主配终南女侠，天涯海角，咱们逛个痛快！' },
       { speaker: 'narrator', text: '【真结局 · 霍赤阳线达成：红衣少主伴天涯】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁霍赤阳专属绘卷，可读取“决战前夜”存档攻略其他男主！' }
@@ -757,7 +757,7 @@ export const STORY_SCENES = {
     unlockCg: 'end_suheng',
     lines: [
       { speaker: 'narrator', text: '红泪之劫既平，朱砂渡晨雾袅袅。济世药庐飘出温润药香与甜汤气息，秋桂落在并肩执手的二人肩头。' },
-      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '锦璃，你的袖口昨日练拳又磨破了一点点……今晚灯下，素衡再细细替你缝好，顺便给你熬一盅冰糖燕窝。' },
+      { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞，你的袖口昨日练拳又磨破了一点点……今晚灯下，素衡再细细替你缝好，顺便给你熬一盅冰糖燕窝。' },
       { speaker: 'jinli', sprites: ['jinli', 'suheng'], text: '哈哈，当初就是因为破袖子结的缘，没想到进了你济世药庐的门，就再也走不出去啦！' },
       { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（眼底漾开既温柔又炽热的笑意，十指与你紧紧相扣）我本就没打算放你走。朝朝暮暮守着你，看尽每一年的春花秋月，便是素衡此生最美满的归宿。' },
       { speaker: 'narrator', text: '【真结局 · 温素衡线达成：济世药香伴朝暮】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁温素衡专属绘卷，可读取“决战前夜”存档体验其他路线！' }
@@ -769,7 +769,7 @@ export const STORY_SCENES = {
     unlockCg: 'end_xuanlan',
     lines: [
       { speaker: 'narrator', text: '八百年宿命终结，灵枢占星阁的圆月洞窗外，银河清浅如练，案头摆着一碟温热的桂花糕。' },
-      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（23岁的天才卦师收起青铜星仪，虽然耳尖微红，眼神却无比认真地牵住你的手）苏锦璃，从今日起，我不再替外人卜算吉凶了。' },
+      { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（23岁的天才卦师收起青铜星仪，虽然耳尖微红，眼神却无比认真地牵住你的手）苏妙瑞，从今日起，我不再替外人卜算吉凶了。' },
       { speaker: 'jinli', sprites: ['jinli', 'xuanlan'], text: '诶？那我踩乱你地上的星尘线，谢阁主以后也不骂我笨蛋啦？' },
       { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（唇角勾起一抹只对你绽放的清浅弧度，轻声道）……不骂了。满阁星图与我的余生，全都归你随便弄乱——执子之手，便是我算过最完美的一卦。' },
       { speaker: 'narrator', text: '【真结局 · 谢玄澜线达成：星河尽处惟卿心】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁谢玄澜专属绘卷，可读取“决战前夜”存档体验其他路线！' }
@@ -781,7 +781,7 @@ export const STORY_SCENES = {
     unlockCg: 'end_shuangren',
     lines: [
       { speaker: 'narrator', text: '清风拂过青莲古渡，一对侠侣并肩立于画舫船头。楚霜刃剑穗上的红泪明珠在月色下熠熠生辉。' },
-      { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '锦璃……玄煞既除，塞外江南任君驰骋。你曾言愿携我同游五岳名川，此诺……可还作数？' },
+      { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '妙瑞……玄煞既除，塞外江南任君驰骋。你曾言愿携我同游五岳名川，此诺……可还作数？' },
       { speaker: 'jinli', sprites: ['jinli', 'shuangren'], text: '当然作数！终南女侠配孤鸿剑客，山高水长，往后你再也不是孤身一人啦！' },
       { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '（冷峻的脸庞绽开真挚温柔的笑意，稳稳握住你的手）嗯。此生得遇卿心，孤鸿成双，剑心无憾。' },
       { speaker: 'narrator', text: '【真结局 · 楚霜刃线达成：孤鸿不孤剑相随】\n感谢游玩《红泪 · 朱砂渡（红颜侠女篇）》！已解锁楚霜刃专属绘卷，可读取“决战前夜”存档体验其他路线！' }
@@ -793,7 +793,7 @@ export const STORY_SCENES = {
     lines: [
       { speaker: 'narrator', text: '玄煞焰帝伏诛，朱砂渡恢复了往日的繁华与安宁。' },
       { speaker: 'jinli', sprites: ['jinli'], text: '虽然顺利平息了大劫，可我一路忙着打架赚钱，好像还没彻底走进哪一位男子的心里呢……' },
-      { speaker: 'narrator', text: '带着几分洒脱与期待，苏锦璃背起行囊踏上新的江湖旅途。若想与心仪之人终成眷属，不妨读取存档多去各处地标拜访、送上心仪赠礼吧！' },
+      { speaker: 'narrator', text: '带着几分洒脱与期待，苏妙瑞背起行囊踏上新的江湖旅途。若想与心仪之人终成眷属，不妨读取存档多去各处地标拜访、送上心仪赠礼吧！' },
       { speaker: 'narrator', text: '【普通结局 · 女侠独步江湖】\n提示：目标男主好感度达到 30 以上且决战前夜赴约，即可达成专属甜蜜恋爱结局！' }
     ]
   }

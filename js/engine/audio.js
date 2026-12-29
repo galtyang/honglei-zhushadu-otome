@@ -208,6 +208,46 @@ class GuofengAudio {
       setTimeout(() => this.pluck(f, 0.65, 0.075, 'triangle', true), i * 80);
     });
   }
+
+  /** 破锋斩击音效（完美破锋附加低音轰鸣与剑鸣） */
+  playSlash(isPerfect = false) {
+    this.drumBeat(isPerfect ? 0.16 : 0.09);
+    this.pluck(isPerfect ? 220 : 175, 0.14, isPerfect ? 0.12 : 0.08, 'sawtooth', true);
+    if (isPerfect) {
+      setTimeout(() => this.pluck(880, 0.28, 0.095, 'triangle', true), 25);
+      setTimeout(() => this.pluck(1318.5, 0.36, 0.07, 'sine', true), 55);
+    }
+  }
+
+  /** 见切弹反：清脆金属双泛音“叮锵——” */
+  playParry() {
+    this.pluck(1174.66, 0.42, 0.12, 'triangle', true);
+    this.pluck(1760.0, 0.36, 0.095, 'sine', true);
+    setTimeout(() => this.pluck(2349.32, 0.32, 0.065, 'sine', true), 24);
+    this.drumBeat(0.11);
+  }
+
+  /** 架势破防 / 破阵碎盾沉重震响 */
+  playBreak() {
+    this.drumBeat(0.22);
+    this.pluck(110, 0.45, 0.14, 'sawtooth', true);
+    setTimeout(() => this.pluck(587.33, 0.42, 0.09, 'triangle', true), 45);
+    setTimeout(() => this.pluck(880, 0.55, 0.085, 'sine', true), 95);
+  }
+
+  /** 男主全屏斜切 Cut-in 凌厉古筝扫弦 */
+  playCutIn() {
+    const arpeggio = [392.0, 493.88, 587.33, 783.99, 987.77];
+    arpeggio.forEach((f, i) => {
+      setTimeout(() => this.pluck(f, 0.35, 0.075, 'triangle', true), i * 28);
+    });
+  }
+
+  /** 敌方【危】出招预警低鸣 */
+  playWarn() {
+    this.pluck(246.94, 0.22, 0.08, 'sawtooth', true);
+    setTimeout(() => this.pluck(185.0, 0.26, 0.075, 'triangle', true), 110);
+  }
 }
 
 export const audio = new GuofengAudio();
