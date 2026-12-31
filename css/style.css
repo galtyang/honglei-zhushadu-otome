@@ -2702,498 +2702,81 @@ button:focus-visible {
 }
 
 /* =========================================================
-   7. 纯正 HD-2D 全像素视觉管线（Retro 32-bit Pixel × Modern Lighting）
+   7. 商业级精致国风电影光影与双端防遮挡精修（100% 高清丝滑抗锯齿）
    ========================================================= */
 
-/* 7.1 全局锐利像素渲染：杜绝浏览器双线性模糊 */
-body.hd2d-mode .pixel-art,
-body.hd2d-mode .vn-sprite,
-body.hd2d-mode .strip-sprite,
-body.hd2d-mode .stage-enemy-sprite,
-body.hd2d-mode .pixel-unit-img,
-body.hd2d-mode .map-pixel-sprite,
-body.hd2d-mode .cutin-sprite,
-body.hd2d-mode .dock-hero-avatar,
-body.hd2d-mode .ally-orb-ring img,
-body.hd2d-mode .heroine-card img,
-body.hd2d-mode .speaker-portrait-frame img,
-body.hd2d-mode .party-mini-pill img,
-body.hd2d-mode .mini-avatar-chip img {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-/* 7.2 现代斜射体积光束层（God Rays）与场景色温联动 */
-.hd2d-godrays {
+/* 7.1 柔和电影级斜射暖金晨昏光晕层（提升工笔重彩场景空气透视感） */
+.cinema-godrays {
   position: fixed;
   inset: -12% -10%;
   z-index: 6;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: 0.34;
+  opacity: 0.25;
   background:
-    repeating-linear-gradient(
+    linear-gradient(
       118deg,
-      rgba(255, 224, 152, 0.0) 0px,
-      rgba(255, 224, 152, 0.0) 78px,
-      rgba(255, 212, 134, 0.13) 108px,
-      rgba(255, 238, 186, 0.22) 128px,
-      rgba(255, 212, 134, 0.08) 152px,
-      rgba(255, 224, 152, 0.0) 215px
+      rgba(255, 224, 152, 0.0) 14%,
+      rgba(255, 214, 138, 0.14) 28%,
+      rgba(255, 238, 190, 0.20) 35%,
+      rgba(255, 214, 138, 0.07) 44%,
+      rgba(255, 224, 152, 0.0) 58%
     ),
-    radial-gradient(ellipse at 18% 6%, rgba(255, 210, 138, 0.28) 0%, transparent 56%);
-  animation: hd2dRaysDrift 11s ease-in-out infinite alternate;
-  transition: opacity 0.5s ease, filter 0.5s ease;
+    radial-gradient(ellipse at 20% 8%, rgba(255, 210, 138, 0.24) 0%, transparent 56%);
+  animation: cinemaRaysBreath 12s ease-in-out infinite alternate;
+  transition: opacity 0.5s ease;
 }
 
-body[data-screen="town"] .hd2d-godrays {
-  opacity: 0.26;
-  filter: hue-rotate(-4deg) brightness(1.06);
+body[data-screen="town"] .cinema-godrays { opacity: 0.20; }
+body[data-screen="dialogue"] .cinema-godrays { opacity: 0.14; }
+body[data-screen="battle"] .cinema-godrays { opacity: 0.22; }
+
+@keyframes cinemaRaysBreath {
+  0%   { transform: translate3d(-1.2%, -0.8%, 0) scale(1); }
+  100% { transform: translate3d(1.6%, 0.8%, 0) scale(1.03); }
 }
 
-body[data-screen="dialogue"] .hd2d-godrays {
-  opacity: 0.16;
-}
-
-body[data-screen="battle"] .hd2d-godrays {
-  opacity: 0.28;
-  background:
-    repeating-linear-gradient(
-      122deg,
-      rgba(255, 180, 110, 0.0) 0px,
-      rgba(255, 180, 110, 0.0) 90px,
-      rgba(255, 198, 128, 0.14) 126px,
-      rgba(255, 230, 178, 0.20) 146px,
-      rgba(255, 180, 110, 0.0) 210px
-    ),
-    radial-gradient(ellipse at 74% 14%, rgba(255, 130, 80, 0.22) 0%, transparent 52%);
-}
-
-@keyframes hd2dRaysDrift {
-  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
-  100% { transform: translate3d(2%, 1%, 0) scale(1.03); }
-}
-
-/* 7.3 Tilt-Shift 移轴微缩景深暗角框架（上下边缘极轻景深感，主体绝对清晰） */
-.hd2d-dof-frame {
-  position: fixed;
-  inset: 0;
-  z-index: 7;
-  pointer-events: none;
-  box-shadow:
-    inset 0 42px 64px -26px rgba(10, 8, 14, 0.58),
-    inset 0 -46px 68px -28px rgba(10, 8, 14, 0.62),
-    inset 0 0 90px rgba(14, 10, 16, 0.28);
-}
-
-/* 7.4 描金漆器像素切角 UI 体系（Pixel Gold-Lacquer Aesthetic） */
-body.hd2d-mode .filigree-box,
-body.hd2d-mode .dialogue-box,
-body.hd2d-mode .modal-card {
-  border-radius: 3px;
-  border: 2px solid #d6ac5c;
-  box-shadow:
-    0 0 0 2px #1a1210,
-    0 0 0 4px rgba(214, 172, 92, 0.42),
-    inset 0 0 0 2px rgba(255, 232, 163, 0.14),
-    0 18px 42px rgba(0, 0, 0, 0.78);
-}
-
-body.hd2d-mode .guofeng-btn,
-body.hd2d-mode .hud-btn,
-body.hd2d-mode .cmd-btn,
-body.hd2d-mode .mini-tool-btn,
-body.hd2d-mode .choice-btn,
-body.hd2d-mode .action-btn {
-  border-radius: 2px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 238, 186, 0.18),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.42),
-    0 3px 0 rgba(12, 8, 8, 0.82);
-}
-
-body.hd2d-mode .guofeng-btn.primary,
-body.hd2d-mode .cmd-btn.primary-strike {
-  box-shadow:
-    inset 0 2px 0 rgba(255, 236, 178, 0.34),
-    inset 0 -3px 0 rgba(78, 14, 10, 0.72),
-    0 0 0 1px rgba(240, 200, 118, 0.75),
-    0 4px 14px rgba(184, 50, 42, 0.45);
-}
-
-body.hd2d-mode .seal-stamp {
-  border-radius: 2px;
-  border: 2px solid #e6bf72;
-  box-shadow: 0 0 0 2px #1d100e, 0 4px 14px rgba(184, 50, 42, 0.48);
-}
-
-/* 封面苏妙瑞 32-bit 执剑像素小人微缩徽章 */
-.title-seal-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.title-hero-pixel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 10px 3px 6px;
-  background: rgba(18, 13, 12, 0.84);
-  border: 2px solid rgba(228, 188, 104, 0.76);
-  border-radius: 2px;
-  box-shadow: 0 0 0 2px #140e0d, 0 6px 16px rgba(0, 0, 0, 0.6);
-}
-
-.title-hero-pixel-badge img {
-  height: 44px;
-  width: auto;
-  display: block;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75));
-  animation: pixelIdleBob 1.3s steps(2, end) infinite;
-}
-
-.pixel-badge-label {
-  font-family: var(--font-serif);
-  font-size: 12.5px;
-  letter-spacing: 0.14em;
-  color: #ffe6a8;
-  font-weight: 700;
-}
-
-@keyframes pixelIdleBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-/* 7.5 城镇立体像素沙盘上的 32-bit 男主驻守像素小人 */
-.town-map-bg {
-  filter: saturate(1.06) contrast(1.03);
-}
-
-.map-pixel-stand {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 4px;
-  margin-bottom: -4px;
-  pointer-events: none;
-}
-
-.map-pixel-actor {
+/* 7.2 确保全部文字面板浮于环境红枫花瓣(z-index:9)之上，杜绝花瓣压字 */
+body.refined-guofeng .town-topbar,
+body.refined-guofeng .town-bottombar,
+body.refined-guofeng .battle-stage-hud,
+body.refined-guofeng .battle-action-dock {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  z-index: 22;
 }
 
-.map-pixel-sprite {
-  height: 62px;
-  width: auto;
-  position: relative;
-  z-index: 2;
-  filter:
-    drop-shadow(0 2px 0 rgba(14, 10, 10, 0.92))
-    drop-shadow(0 0 10px color-mix(in srgb, var(--el-color, #e6bf72) 55%, transparent));
-  animation: pixelIdleBob 1.15s steps(2, end) infinite;
-  transition: transform 0.18s steps(3, end);
+body.refined-guofeng .dialogue-box {
+  position: absolute !important;
+  z-index: 26;
 }
 
-.map-node:hover .map-pixel-sprite {
-  transform: translateY(-6px) scale(1.08);
+body.refined-guofeng .dialogue-choices {
+  z-index: 28;
 }
 
-.map-pixel-shadow {
-  width: 38px;
-  height: 10px;
-  margin-top: -7px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(6, 4, 8, 0.78) 0%, rgba(6, 4, 8, 0.32) 58%, transparent 78%);
-  z-index: 1;
+body.refined-guofeng .dialogue-topbar {
+  z-index: 32;
 }
 
-body.hd2d-mode .map-pin-plaque {
-  border-radius: 2px;
-  border: 2px solid rgba(226, 186, 102, 0.85);
-  background: rgba(20, 14, 13, 0.92);
-  box-shadow: 0 0 0 2px rgba(10, 7, 7, 0.9), 0 8px 18px rgba(0, 0, 0, 0.68);
+body.refined-guofeng .toast {
+  background: rgba(18, 12, 11, 0.96);
+  border: 1px solid rgba(226, 184, 98, 0.75);
+  border-left: 4px solid var(--gold-bright);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.82);
 }
 
-/* 桌面端有像素小人驻守时，隐藏冗余的小圆头像芯片，让立体沙盘更干净高级 */
-@media (min-width: 769px) {
-  .map-pixel-stand ~ .map-node-avatars {
-    display: none;
-  }
+/* 7.3 全屏水墨擂台强敌立体层次、水墨下摆渐隐融合、防遮挡见切光环与高清斜切 Cut-in */
+body.refined-guofeng .stage-enemy-sprite {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.45) 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.45) 92%, transparent 100%);
 }
 
-/* 7.6 剧情对话页 32-bit 像素大肖像高清质感与脚底微暗影 */
-body.hd2d-mode .dialogue-bg {
-  filter: brightness(0.90) saturate(1.06);
+body.refined-guofeng .stage-enemy-halo {
+  opacity: 0.62;
 }
 
-body.hd2d-mode .vn-sprite {
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.68));
-}
-
-body.hd2d-mode .speaker-portrait-frame {
-  border-radius: 2px;
-  border: 2px solid #d6ac5c;
-  box-shadow: 0 0 0 2px #140e0c, inset 0 0 12px rgba(0, 0, 0, 0.6);
-}
-
-/* 7.7 HD-2D 3D 透视微缩青石板像素擂台 */
-body.hd2d-mode .battle-bg {
-  filter: blur(1.3px) saturate(1.12) brightness(0.76);
-  transform: scale(1.03);
-}
-
-.battle-stage-main {
-  perspective: 900px;
-  overflow: visible;
-}
-
-/* 3D 倾斜像素青石擂台地台（加大纵深覆盖全部前后排小人脚底 + 立体砖格与石阶厚度） */
-.battle-diorama-floor-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: -10px;
-  width: min(1180px, 98vw);
-  height: 312px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 1;
-  perspective: 760px;
-}
-
-.battle-diorama-floor {
-  position: absolute;
-  inset: 0;
-  transform-origin: center bottom;
-  transform: rotateX(60deg) scaleY(1.18);
-  border-radius: 4px;
-  border: 3px solid rgba(228, 188, 106, 0.62);
-  border-bottom: 10px solid #120e13;
-  background-color: #242129;
-  background-image:
-    radial-gradient(ellipse at 50% 48%, rgba(255, 212, 134, 0.20) 0%, rgba(16, 14, 22, 0.72) 80%),
-    repeating-linear-gradient(0deg, rgba(232, 202, 144, 0.22) 0 2px, transparent 2px 40px),
-    repeating-linear-gradient(90deg, rgba(232, 202, 144, 0.20) 0 2px, transparent 2px 52px),
-    linear-gradient(180deg, #3c3847 0%, #26222c 54%, #18141c 100%);
-  box-shadow:
-    inset 0 0 42px rgba(0, 0, 0, 0.74),
-    0 24px 48px rgba(0, 0, 0, 0.88);
-  -webkit-mask-image: radial-gradient(ellipse 97% 95% at 50% 58%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 97% 95% at 50% 58%, #000 62%, transparent 100%);
-}
-
-.battle-diorama-rim {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 18px;
-  height: 6px;
-  background: linear-gradient(180deg, rgba(242, 202, 118, 0.65) 0%, rgba(92, 68, 42, 0.82) 45%, rgba(14, 10, 14, 0.92) 100%);
-  border-radius: 2px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
-}
-
-/* 立体舞台左右对峙主容器：左侧我方 32-bit 像素侠客团 VS 右侧巨型像素 Boss */
-.battle-diorama-combatants {
-  position: relative;
-  z-index: 4;
-  width: min(1140px, 96vw);
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(290px, 41%) minmax(340px, 59%);
-  align-items: end;
-  gap: 10px;
-  padding-bottom: 18px;
-}
-
-/* 左侧我方 32-bit 像素小人阶梯透视阵型（彻底拉开错层间距，五人及名牌零重叠） */
-.stage-party-column {
-  position: relative;
-  height: 298px;
-  display: block;
-}
-
-.stage-pixel-unit {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.2s ease;
-  user-select: none;
-}
-
-.stage-pixel-unit.is-hero {
-  cursor: default;
-}
-
-/* 阶梯错落 2.5D 站位：前后错层拉开 115px+ 垂直差，彻底告别头/扇遮名牌且双脚全踩地台 */
-.stage-pixel-unit.slot-0 { left: 62%; bottom: 22px;  z-index: 14; }
-.stage-pixel-unit.slot-1 { left: 26%; bottom: 122px; z-index: 8; }
-.stage-pixel-unit.slot-2 { left: 32%; bottom: 4px;   z-index: 15; }
-.stage-pixel-unit.slot-3 { left: 2%;  bottom: 64px;  z-index: 10; }
-.stage-pixel-unit.slot-4 { left: 4%;  bottom: 162px; z-index: 6; }
-
-.stage-pixel-unit.is-hero .pixel-unit-img {
-  height: 122px;
-  width: auto;
-}
-
-.stage-pixel-unit.is-ally .pixel-unit-img {
-  height: 104px;
-  width: auto;
-}
-
-.pixel-unit-img {
-  position: relative;
-  z-index: 3;
-  filter: drop-shadow(0 3px 0 rgba(10, 8, 12, 0.9));
-  animation: pixelBattleStance 0.9s steps(2, end) infinite;
-}
-
-.stage-pixel-unit:hover.is-ally:not(.acted):not(.dead) .pixel-unit-img {
-  filter:
-    drop-shadow(0 0 12px var(--el-color, #ffe08a))
-    drop-shadow(0 3px 0 rgba(10, 8, 12, 0.95));
-  transform: translateY(-4px);
-}
-
-.stage-pixel-unit.combo-glow-unit .pixel-unit-img {
-  filter:
-    drop-shadow(0 0 14px #ffe07d)
-    drop-shadow(0 0 24px var(--el-color, #ff8c42));
-}
-
-.stage-pixel-unit.acted {
-  opacity: 0.72;
-  filter: saturate(0.75);
-}
-
-.stage-pixel-unit.dead {
-  opacity: 0.28;
-  filter: grayscale(1);
-}
-
-/* 扎实深色接触阴影（Contact Shadow），杜绝浮空感 */
-.pixel-unit-shadow {
-  position: absolute;
-  bottom: 17px;
-  width: 84px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(2, 1, 4, 0.94) 0%, rgba(4, 3, 8, 0.68) 48%, transparent 78%);
-  z-index: 1;
-}
-
-.stage-pixel-unit.combo-glow-unit .pixel-unit-shadow {
-  background: radial-gradient(ellipse at center, rgba(255, 218, 112, 0.72) 0%, rgba(255, 138, 60, 0.35) 56%, transparent 80%);
-  box-shadow: 0 0 18px rgba(255, 214, 102, 0.65);
-}
-
-.pixel-unit-name {
-  margin-top: -2px;
-  padding: 1px 7px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #f7eed6;
-  background: rgba(16, 12, 12, 0.90);
-  border: 1px solid rgba(214, 172, 92, 0.62);
-  border-radius: 2px;
-  letter-spacing: 0.08em;
-  z-index: 4;
-  white-space: nowrap;
-}
-
-.pixel-unit-combo-badge {
-  position: absolute;
-  top: -16px;
-  z-index: 6;
-  padding: 1px 6px;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #201208;
-  background: linear-gradient(180deg, #fff0a8, #e6a93c);
-  border: 1px solid #fff9d6;
-  border-radius: 2px;
-  box-shadow: 0 0 12px rgba(255, 214, 102, 0.9);
-  animation: pixelIdleBob 0.55s steps(2, end) infinite;
-}
-
-@keyframes pixelBattleStance {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-2px) scaleY(1.02); }
-}
-
-/* 像素小人向右闪电突进破锋斩 + 像素发光残影！ */
-.stage-pixel-unit.sprite-dashing {
-  z-index: 25 !important;
-  animation: pixelHeroDash 0.58s cubic-bezier(0.18, 0.92, 0.25, 1) forwards;
-}
-
-.stage-pixel-unit.sprite-dashing .pixel-unit-img {
-  animation: none;
-  filter:
-    drop-shadow(-14px 0 0 rgba(255, 224, 130, 0.52))
-    drop-shadow(-28px 0 0 rgba(224, 72, 56, 0.30))
-    drop-shadow(0 0 16px #fff3c4);
-}
-
-@keyframes pixelHeroDash {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  22%  { transform: translate3d(-14px, 2px, 0) scale(0.96, 1.04); }
-  48%  { transform: translate3d(155px, -14px, 0) scale(1.16); }
-  66%  { transform: translate3d(145px, -10px, 0) scale(1.12); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-
-/* 苏妙瑞见切举剑蓄势架势 */
-.stage-pixel-unit.sprite-guard {
-  transform: translate3d(24px, -4px, 0) scale(1.08);
-  z-index: 22 !important;
-}
-
-.stage-pixel-unit.sprite-guard .pixel-unit-img {
-  filter:
-    drop-shadow(0 0 14px #ffd86b)
-    drop-shadow(0 0 24px rgba(255, 102, 74, 0.8));
-}
-
-/* 像素小人受击红闪后仰 */
-.stage-pixel-unit.sprite-hurt {
-  animation: pixelUnitHurt 0.38s steps(4, end);
-}
-
-@keyframes pixelUnitHurt {
-  0%   { transform: translate3d(0, 0, 0); filter: brightness(2.2) saturate(2); }
-  30%  { transform: translate3d(-20px, -4px, 0); filter: drop-shadow(0 0 14px #ff4d4d) brightness(1.6); }
-  65%  { transform: translate3d(-10px, 0, 0); filter: brightness(1.2); }
-  100% { transform: translate3d(0, 0, 0); filter: none; }
-}
-
-/* 右侧《八方旅人 2》风巨型高精细像素强敌 */
-body.hd2d-mode .stage-enemies-row {
-  justify-content: center;
-  align-items: flex-end;
-  gap: 18px;
-  padding-bottom: 12px;
-}
-
-body.hd2d-mode .stage-enemy.dead {
-  opacity: 0 !important;
-  transform: scale(0.88) translateY(14px);
-  transition: opacity 0.24s ease, transform 0.24s ease;
-  pointer-events: none;
-}
-
-body.hd2d-mode .stage-enemy-body {
-  position: relative;
-  min-width: 190px;
-  min-height: 235px;
+body.refined-guofeng .stage-enemy.targeted .stage-enemy-halo {
+  opacity: 1;
 }
 
 .stage-enemy-shadow {
@@ -3202,251 +2785,124 @@ body.hd2d-mode .stage-enemy-body {
   left: 50%;
   transform: translateX(-50%);
   width: 78%;
-  height: 26px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(4, 3, 8, 0.88) 0%, rgba(4, 3, 8, 0.38) 60%, transparent 80%);
-  z-index: 1;
+  background: radial-gradient(ellipse at center, rgba(6, 4, 10, 0.88) 0%, rgba(10, 7, 14, 0.48) 58%, transparent 84%);
+  z-index: 0;
   pointer-events: none;
 }
 
-body.hd2d-mode .stage-enemy-sprite {
-  height: 238px;
-  max-width: 240px;
-  z-index: 2;
-  filter: drop-shadow(0 4px 0 rgba(10, 8, 12, 0.92)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
+/* 同场复数同类强敌视觉微变体（纵深错层 + 冷暖护甲微调，消除呆板克隆感） */
+body.refined-guofeng .stage-enemy.enemy-variant-b {
+  transform: translateY(-10px) scale(0.95);
 }
 
-body.hd2d-mode .stage-enemy-sprite.boss-scale {
-  height: 292px;
-  max-width: 305px;
+body.refined-guofeng .stage-enemy.enemy-variant-b .stage-enemy-sprite {
+  filter: hue-rotate(-20deg) saturate(0.93) brightness(0.95) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.80));
 }
 
-/* 像素风敌方头顶双槽血条 + 架势破防条 */
-body.hd2d-mode .stage-enemy-hud {
-  border-radius: 2px;
-  border: 2px solid rgba(214, 172, 92, 0.65);
-  background: rgba(16, 12, 14, 0.92);
-  box-shadow: 0 0 0 2px #0f0a0b, 0 8px 18px rgba(0, 0, 0, 0.65);
+body.refined-guofeng .stage-enemy.enemy-variant-b .stage-enemy-sprite.mirror {
+  transform: scaleX(-1);
 }
 
-body.hd2d-mode .stage-bar-hp,
-body.hd2d-mode .stage-bar-posture,
-body.hd2d-mode .bar-track {
-  border-radius: 1px;
-  border: 1px solid rgba(214, 172, 92, 0.48);
-  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 12px);
+body.refined-guofeng .stage-enemy.dead {
+  opacity: 0 !important;
+  transform: scale(0.90) translateY(12px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
 }
 
-body.hd2d-mode .stage-bar-hp-fill,
-body.hd2d-mode .stage-bar-posture-fill,
-body.hd2d-mode .bar-fill {
-  border-radius: 0;
-}
-
-/* 【危】见切弹反提示上移避开收缩红环，全程 100% 清晰无遮挡 */
-body.hd2d-mode .parry-overlay {
+/* 【危】见切弹反提示上移至收缩红环正上方，全程 100% 清晰无遮挡 */
+body.refined-guofeng .parry-overlay {
   gap: 0;
 }
 
-body.hd2d-mode .parry-tip {
+body.refined-guofeng .parry-tip {
   order: -1;
   margin-bottom: 84px;
   z-index: 6;
-  border-radius: 2px;
-  border: 2px solid #f2c86b;
-  background: rgba(14, 9, 9, 0.96);
-  box-shadow: 0 0 0 2px #0d0707, 0 8px 24px rgba(0, 0, 0, 0.85);
+  background: rgba(16, 10, 10, 0.95);
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
 }
 
-/* 32-bit 像素斜切 Cut-in：防削发髻/枪尖 + 高对比黑金像素副标 + 实心压暗不透底 */
-body.hd2d-mode .cutin-banner {
+/* 高清大立绘斜切 Cut-in：防削发髻/枪尖 + 高对比黑金铭牌 + 实心暗红底纹不透背后血条 */
+body.refined-guofeng .cutin-banner {
   height: 214px;
 }
 
-body.hd2d-mode .cutin-banner::before {
+body.refined-guofeng .cutin-banner::before {
   content: '';
   position: fixed;
   inset: 0;
-  background: rgba(8, 5, 8, 0.50);
+  background: rgba(8, 5, 8, 0.46);
   z-index: -1;
   pointer-events: none;
 }
 
-body.hd2d-mode .cutin-slash-bg {
+body.refined-guofeng .cutin-slash-bg {
   background:
-    repeating-linear-gradient(-14deg, rgba(255, 224, 130, 0.09) 0 4px, transparent 4px 14px),
-    linear-gradient(95deg, rgba(16, 9, 12, 0.99) 0%, rgba(118, 22, 18, 0.985) 48%, rgba(18, 11, 16, 0.99) 100%);
-  border-top: 3px solid #f4cf7a;
-  border-bottom: 3px solid #f4cf7a;
-  box-shadow: 0 0 44px rgba(0, 0, 0, 0.92);
+    repeating-linear-gradient(-14deg, rgba(255, 224, 130, 0.06) 0 3px, transparent 3px 16px),
+    linear-gradient(100deg, rgba(16, 9, 12, 0.99) 0%, rgba(124, 24, 20, 0.985) 46%, rgba(18, 11, 16, 0.99) 100%);
 }
 
-body.hd2d-mode .cutin-sprite {
-  height: 256px;
-  margin-top: 26px;
+body.refined-guofeng .cutin-sprite {
+  height: 266px;
+  margin-top: 28px;
 }
 
-body.hd2d-mode .cutin-tag {
+body.refined-guofeng .cutin-tag {
   display: inline-block;
   align-self: flex-start;
-  padding: 2px 10px;
-  background: rgba(16, 9, 10, 0.90);
-  border: 1px solid #f4cf7a;
-  border-radius: 2px;
+  padding: 2px 11px;
+  background: rgba(16, 9, 10, 0.88);
+  border: 1px solid rgba(244, 207, 122, 0.82);
+  border-radius: 99px;
   color: #ffe8a3;
   letter-spacing: 0.16em;
 }
 
-/* 同场复数同类强敌视觉变体（纵深微退 + 寒铁甲色调微调，杜绝克隆感） */
-body.hd2d-mode .stage-enemy.enemy-variant-b {
-  transform: translateY(-10px) scale(0.95);
-}
-
-body.hd2d-mode .stage-enemy.enemy-variant-b .stage-enemy-sprite {
-  filter: hue-rotate(-24deg) saturate(0.92) brightness(0.94) drop-shadow(0 4px 0 rgba(10, 8, 12, 0.92)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
-}
-
-/* 玉盘「连携!」与五行角标外移至头像环外缘，绝不遮挡角色头脸衣领 */
-body.hd2d-mode .ally-orb-ring {
+/* 连携玉盘角标外移至头像环边缘外侧，不遮挡男主精致五官 */
+body.refined-guofeng .ally-orb-ring {
   overflow: visible;
 }
 
-body.hd2d-mode .ally-orb-ring img {
+body.refined-guofeng .ally-orb-ring img {
   border-radius: 50%;
 }
 
-body.hd2d-mode .orb-combo-tag {
-  top: -12px;
+body.refined-guofeng .orb-combo-tag {
+  top: -11px;
   z-index: 6;
 }
 
-body.hd2d-mode .orb-el-dot {
-  right: -4px;
-  bottom: -4px;
+body.refined-guofeng .orb-el-dot {
+  right: -3px;
+  bottom: -3px;
   z-index: 5;
 }
 
-/* 弹窗底部增加内边距，防止底部卡片碰触回纹角花 */
-body.hd2d-mode .modal-body {
+body.refined-guofeng .modal-body {
   padding-bottom: 28px;
 }
 
-body.hd2d-mode .qte-track {
-  border-radius: 2px;
-  border: 2px solid #e6bf72;
-  box-shadow: 0 0 0 2px #140d0c, 0 0 22px rgba(242, 198, 104, 0.35);
-}
-
-body.hd2d-mode .qte-cursor {
-  border-radius: 0;
-}
-
-body.hd2d-mode .combo-banner {
-  border-radius: 2px;
-  border: 2px solid #f2c86b;
-  box-shadow: 0 0 0 2px #170d0c, 0 10px 26px rgba(0, 0, 0, 0.72);
-}
-
-/* 提升全站 Toast 黑金实底对比度，并保持所有 HUD 浮于环境粒子(z-index:9)之上 */
-body.hd2d-mode .toast {
-  background: rgba(16, 11, 10, 0.96);
-  border-radius: 2px;
-  border: 1.5px solid rgba(226, 184, 98, 0.78);
-  border-left: 4px solid #e6bf72;
-  box-shadow: 0 0 0 2px rgba(8, 5, 5, 0.92), 0 10px 28px rgba(0, 0, 0, 0.85);
-}
-
-body.hd2d-mode .town-topbar,
-body.hd2d-mode .town-bottombar,
-body.hd2d-mode .battle-stage-hud,
-body.hd2d-mode .battle-action-dock {
-  position: relative;
-  z-index: 22;
-}
-
-/* 严守对话层绝对定位与层级：对话框稳居底部不遮脸、顶部工具栏(含略过)始终最高层可点击 */
-body.hd2d-mode .dialogue-box {
-  position: absolute !important;
-  z-index: 26;
-}
-
-body.hd2d-mode .dialogue-choices {
-  z-index: 28;
-}
-
-body.hd2d-mode .dialogue-topbar {
-  z-index: 32;
-}
-
-/* 7.8 手机竖屏（≤ 768px）HD-2D 全像素专项适配 */
+/* 7.4 手机竖屏（≤ 768px）高清精致版专项精修 */
 @media (max-width: 768px) {
-  .title-seal-row {
-    justify-content: center;
-    gap: 8px;
-  }
+  /* 手机封面三位高清男主微调黄金呼吸间距，浑天仪不再叠压霍赤阳胸口 */
+  body.refined-guofeng .strip-sprite.s2 { right: 56%; max-height: 45vh; z-index: 5; }
+  body.refined-guofeng .strip-sprite.s1 { right: 20%; max-height: 48vh; z-index: 4; }
+  body.refined-guofeng .strip-sprite.s3 { right: -8%; max-height: 44vh; z-index: 4; }
 
-  .title-hero-pixel-badge img {
-    height: 36px;
-  }
-
-  /* 手机端大地图卡片内嵌驻守男主 32-bit 像素小人：微透沙盘 + 底部充足留白防青莲渡被腰斩 */
-  body.hd2d-mode .town-nodes-layer {
+  /* 手机大地图半透明磨砂卡片微露工笔江南底图，底部留足 42px 安全间距防青莲渡被截断 */
+  body.refined-guofeng .town-nodes-layer {
     padding: 12px 12px 42px;
   }
 
-  body.hd2d-mode .map-node {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 10px;
-    align-items: center;
-    border-radius: 3px;
-    border: 2px solid rgba(214, 172, 92, 0.68);
-    background: rgba(18, 13, 12, 0.82);
-    backdrop-filter: blur(3px);
-    box-shadow: 0 0 0 2px rgba(10, 7, 7, 0.88), 0 6px 16px rgba(0, 0, 0, 0.65);
+  body.refined-guofeng .map-node {
+    background: rgba(20, 15, 13, 0.82);
+    backdrop-filter: blur(5px);
   }
 
-  body.hd2d-mode .map-pin-plaque {
-    grid-column: 2;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    justify-content: flex-start;
-  }
-
-  .map-pixel-stand {
-    grid-row: 1 / 3;
-    grid-column: 1;
-    margin-bottom: 0;
-  }
-
-  .map-pixel-sprite {
-    height: 52px;
-  }
-
-  .map-pixel-shadow {
-    width: 34px;
-    height: 9px;
-    background: radial-gradient(ellipse at center, rgba(2, 1, 4, 0.92) 0%, rgba(4, 3, 8, 0.55) 56%, transparent 78%);
-  }
-
-  .map-node-avatars {
-    display: none;
-  }
-
-  .map-node-tooltip {
-    grid-column: 2;
-  }
-
-  /* 无驻守男主的节点（客栈/百晓坊/第一章渡口）通栏占满 */
-  .map-node:not(:has(.map-pixel-stand)) .map-pin-plaque,
-  .map-node:not(:has(.map-pixel-stand)) .map-node-tooltip {
-    grid-column: 1 / 3;
-  }
-
-  /* 手机大地图 Toast 置于双行顶栏正下方(136px)，绝不遮挡设置/♪按钮与底部青莲古渡口 */
   body[data-screen="town"] .toast-container {
     top: 136px;
     bottom: auto;
@@ -3454,119 +2910,64 @@ body.hd2d-mode .dialogue-topbar {
     pointer-events: none;
   }
 
-  /* 手机端对话分支选项居中偏下，严禁碰触顶部略过按钮 */
-  body.hd2d-mode .dialogue-choices {
-    top: 56%;
-    z-index: 28;
+  body.refined-guofeng .dialogue-choices {
+    top: 55%;
   }
 
-  /* 手机竖屏 3D 透视像素擂台：加高石台至 224px 并收紧后排落脚点，全员双脚 100% 踩在石台上 */
-  .battle-diorama-floor-wrap {
-    height: 224px;
-    bottom: -6px;
-  }
-
-  .battle-diorama-combatants {
-    width: 100%;
-    max-width: 100vw;
-    grid-template-columns: 34% 66%;
-    gap: 2px;
-    padding: 0 4px 6px;
-    box-sizing: border-box;
-  }
-
-  .stage-party-column {
-    height: 176px;
-  }
-
-  /* 手机端精巧 2x2 错层小人站位，全员稳踩 3D 青石板内，零悬空、零遮脸 */
-  .stage-pixel-unit.slot-0 { left: 46%; bottom: 10px; z-index: 14; }
-  .stage-pixel-unit.slot-1 { left: 34%; bottom: 54px; z-index: 8; }
-  .stage-pixel-unit.slot-2 { left: 8%;  bottom: 2px;  z-index: 15; }
-  .stage-pixel-unit.slot-3 { left: 0%;  bottom: 40px; z-index: 10; }
-  .stage-pixel-unit.slot-4 { left: 10%; bottom: 72px; z-index: 6; }
-
-  .stage-pixel-unit.is-hero .pixel-unit-img { height: 72px; }
-  .stage-pixel-unit.is-ally .pixel-unit-img { height: 58px; }
-  .pixel-unit-shadow { width: 46px; height: 12px; bottom: -2px; }
-  .pixel-unit-name { display: none; }
-
-  @keyframes pixelHeroDash {
-    0%   { transform: translate3d(0, 0, 0) scale(1); }
-    48%  { transform: translate3d(70px, -8px, 0) scale(1.14); }
-    100% { transform: translate3d(0, 0, 0) scale(1); }
-  }
-
-  body.hd2d-mode .stage-enemies-row {
-    gap: 4px;
-    padding-bottom: 6px;
+  /* 手机全屏水墨擂台双强敌自适应宽度 100% 零裁切 */
+  body.refined-guofeng .stage-enemies-row {
+    gap: 10px;
     justify-content: space-evenly;
     width: 100%;
-    overflow: visible;
   }
 
-  body.hd2d-mode .stage-enemy {
+  body.refined-guofeng .stage-enemy {
     flex: 1 1 0;
     min-width: 0;
-    max-width: 124px;
+    max-width: 176px;
   }
 
-  body.hd2d-mode .stage-enemy.enemy-variant-b {
-    transform: translateY(-6px) scale(0.95);
+  body.refined-guofeng .stage-enemy.is-boss {
+    max-width: 230px;
   }
 
-  body.hd2d-mode .stage-enemy.is-boss {
-    max-width: 196px;
-  }
-
-  body.hd2d-mode .stage-enemy-hud {
+  body.refined-guofeng .stage-enemy-hud {
     width: 100%;
-    max-width: 116px;
-    padding: 3px 5px;
+    max-width: 168px;
   }
 
-  body.hd2d-mode .stage-enemy-name {
-    font-size: 10.5px;
-  }
-
-  body.hd2d-mode .stage-enemy-body {
+  body.refined-guofeng .stage-enemy-body {
     min-width: 0;
     width: 100%;
-    min-height: 128px;
   }
 
-  body.hd2d-mode .stage-enemy-sprite {
-    height: 124px;
-    max-width: 108px;
+  body.refined-guofeng .stage-enemy-sprite {
+    height: 176px;
+    max-width: 158px;
   }
 
-  body.hd2d-mode .stage-enemy-sprite.boss-scale {
-    height: 168px;
-    max-width: 162px;
-  }
-
-  body.hd2d-mode .parry-tip {
+  body.refined-guofeng .parry-tip {
     margin-bottom: 62px;
     font-size: 12px;
-    padding: 5px 12px;
+    padding: 5px 14px;
   }
 
-  body.hd2d-mode .cutin-banner {
-    height: 162px;
+  body.refined-guofeng .cutin-banner {
+    height: 158px;
   }
 
-  body.hd2d-mode .cutin-sprite {
-    height: 196px;
+  body.refined-guofeng .cutin-sprite {
+    height: 198px;
     margin-top: 22px;
   }
 
-  /* 手机端战况条支持优雅 2 行显示，不再硬截断省略号 */
-  body.hd2d-mode .battle-ticker-bar {
+  /* 手机底部战况条优雅支持两行展示，告别省略号硬截断 */
+  body.refined-guofeng .battle-ticker-bar {
     align-items: flex-start;
     padding: 5px 8px;
   }
 
-  body.hd2d-mode .battle-ticker-text {
+  body.refined-guofeng .battle-ticker-text {
     white-space: normal;
     overflow: hidden;
     display: -webkit-box;
@@ -3575,6 +2976,3 @@ body.hd2d-mode .dialogue-topbar {
     line-height: 1.38;
   }
 }
-
-
-

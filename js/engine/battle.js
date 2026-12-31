@@ -103,7 +103,6 @@ export class BattleEngine {
       title: document.getElementById('battle-title'),
       round: document.getElementById('battle-round'),
       btnAutoMode: document.getElementById('btn-battle-auto-mode'),
-      partySprites: document.getElementById('battle-party-sprites'),
       enemies: document.getElementById('battle-enemies'),
       heroDash: document.getElementById('battle-hero-dash'),
       heroDashImg: document.getElementById('battle-hero-dash-img'),
@@ -241,7 +240,7 @@ export class BattleEngine {
       };
     });
 
-    this.setTicker('⚔ 擂台已开！点击【气韵破锋斩】卡点重击，或点击右侧发光男主玉盘发动五行连携 Cut-in！', 'combo');
+    this.setTicker('⚔ 擂台已开！点击【气韵破锋斩】卡点重击，或点击发光男主玉盘发动五行连携 Cut-in！', 'combo');
     this.startPlayerPhase();
   }
 
@@ -280,10 +279,9 @@ export class BattleEngine {
     this.highlightRing(this.comboState?.lastElement || null);
   }
 
-  /** 渲染中央 HD-2D 3D 透视擂台：左前我方32-bit像素小人列阵 + 右侧巨型像素强敌 */
+  /** 渲染中央全屏水墨舞台：高清厚涂强敌立绘 + 头顶气血/架势双槽 */
   renderStage() {
     this.ensureValidTarget();
-    this.renderPartySprites();
     this.els.enemies.innerHTML = '';
 
     const sameTypeCount = {};
@@ -305,8 +303,7 @@ export class BattleEngine {
       const el = ELEMENTS[en.element];
       const spriteCls = [
         'stage-enemy-sprite',
-        'pixel-art',
-        en.flipLeft ? 'mirror' : '',
+        idx % 2 === 1 ? 'mirror' : '',
         en.isBoss ? 'boss-scale' : '',
         en.corrupted ? 'corrupted' : '',
         en.aura === 'boss' ? 'aura-boss' : en.aura === 'crimson' ? 'aura-crimson' : ''
@@ -317,13 +314,13 @@ export class BattleEngine {
           <div class="stage-enemy-name-row">
             <span class="stage-enemy-name">${displayName}</span>
             <span>
-              ${en.broken ? '<span class="broken-tag">BREAK! ×1.8</span> ' : ''}
-              ${idx === this.selectedEnemyIdx && en.hp > 0 ? '<span class="target-tag">锁定</span> ' : ''}
+              ${en.broken ? '<span class="broken-tag">破防 ×1.8</span> ' : ''}
+              ${idx === this.selectedEnemyIdx && en.hp > 0 ? '<span class="target-tag">集火</span> ' : ''}
               <span class="el-tag ${el.css}">${el.name}</span>
             </span>
           </div>
           <div class="stage-bar-hp"><div class="stage-bar-hp-fill" style="width:${hpPct}%"></div><span>${en.hp}/${en.maxHp}</span></div>
-          <div class="stage-bar-posture" title="架势值归零将触发【BREAK 破防失衡】，承受 1.8 倍伤害并跳过反击！">
+          <div class="stage-bar-posture" title="架势值归零将触发【破防失衡】，承受 1.8 倍伤害并跳过反击！">
             <div class="stage-bar-posture-fill" style="width:${posPct}%"></div>
             <span>${en.broken ? '★ 架势已破' : `架势 ${en.posture}`}</span>
           </div>
@@ -345,78 +342,6 @@ export class BattleEngine {
 
       this.els.enemies.appendChild(unit);
     });
-  }
-
-  /** 渲染 3D 透视青石板擂台左侧的我方 32-bit 像素小人阶梯阵型 */
-  renderPartySprites() {
-    if (!this.els.partySprites) return;
-    const state = this.cb.getState();
-    const nextNeededEl = this.comboState ? ELEMENTS[this.comboState.lastElement]?.next : null;
-
-    // 排序：苏妙瑞居最前排 C 位，其余同行男主按队伍顺序阶梯列阵
-    const orderedIds = ['jinli', ...state.partyIds.filter(id => id !== 'jinli')];
-    this.els.partySprites.innerHTML = '';
-
-    orderedIds.forEach((uid, slotIdx) => {
-      const u = state.units[uid];
-      const tpl = CHARACTER_TEMPLATES[uid];
-      if (!u || !tpl) return;
-      const el = ELEMENTS[tpl.element];
-      const isHero = uid === 'jinli';
-      const used = !isHero && this.usedAllyThisRound.has(uid);
-      const canCombo = !used && u.hp > 0 && nextNeededEl === tpl.element && this.comboState?.targetIdx === this.selectedEnemyIdx;
-
-      const wrap = document.createElement('div');
-      wrap.className = `stage-pixel-unit slot-${slotIdx} ${isHero ? 'is-hero' : 'is-ally'} ${canCombo ? 'combo-glow-unit' : ''} ${u.hp <= 0 ? 'dead' : ''} ${used ? 'acted' : ''}`;
-      wrap.dataset.unitId = uid;
-      wrap.style.setProperty('--el-color', el.color);
-      wrap.style.animationDelay = `${(slotIdx * 0.24).toFixed(2)}s`;
-
-      wrap.innerHTML = `
-        ${canCombo ? '<span class="pixel-unit-combo-badge">连携!</span>' : ''}
-        <div class="pixel-unit-shadow"></div>
-        <img class="pixel-unit-img pixel-art" src="${tpl.pixelSprite || tpl.sprite}" alt="${tpl.name}" />
-        <span class="pixel-unit-name">${tpl.name}</span>
-      `;
-
-      // 点击左侧像素小人也可直接出招/发动男主连携
-      if (!isHero) {
-        wrap.title = `轻触 ${tpl.name} 像素侠客，发动 32-bit 像素 Cut-in 援护！`;
-        wrap.addEventListener('click', () => {
-          if (this.busy || this.ended || used || u.hp <= 0) return;
-          this.triggerAllyAssist(uid);
-        });
-      }
-
-      this.els.partySprites.appendChild(wrap);
-    });
-  }
-
-  /** 让指定我方 32-bit 像素小人向右闪电突进挥斩并带像素残影 */
-  triggerPartyDash(unitId) {
-    const el = this.els.partySprites?.querySelector(`[data-unit-id="${unitId}"]`);
-    if (!el) return;
-    el.classList.remove('sprite-dashing');
-    void el.offsetWidth;
-    el.classList.add('sprite-dashing');
-    this.schedule(() => el.classList.remove('sprite-dashing'), 620);
-  }
-
-  /** 切换苏妙瑞像素小人见切举剑架势 */
-  setHeroGuardPose(active) {
-    const el = this.els.partySprites?.querySelector('[data-unit-id="jinli"]');
-    if (!el) return;
-    el.classList.toggle('sprite-guard', !!active);
-  }
-
-  /** 像素小人受击闪红后仰反馈 */
-  triggerPartyHurt(unitId = 'jinli') {
-    const el = this.els.partySprites?.querySelector(`[data-unit-id="${unitId}"]`);
-    if (!el) return;
-    el.classList.remove('sprite-hurt');
-    void el.offsetWidth;
-    el.classList.add('sprite-hurt');
-    this.schedule(() => el.classList.remove('sprite-hurt'), 420);
   }
 
   /** 渲染底部操作台：女主苏妙瑞主招 + 右侧同行男主五行连携玉盘 */
@@ -683,8 +608,11 @@ export class BattleEngine {
     const st = getComputedStats(state, unitId);
     u.mp = Math.max(0, u.mp - (skill.mpCost || 0));
 
-    // 驱动 3D 擂台左侧对应的 32-bit 像素小人闪电突进挥斩！
-    this.triggerPartyDash(unitId);
+    // 左下高清精致立绘动态飞身进招剪影
+    this.els.heroDashImg.src = tpl.sprite;
+    this.els.heroDash.classList.remove('hidden', 'dash-go');
+    void this.els.heroDash.offsetWidth;
+    this.els.heroDash.classList.add('dash-go');
 
     this.ensureValidTarget();
     const targetIndices = skill.targetAll
@@ -905,14 +833,12 @@ export class BattleEngine {
     const en = this.enemies[enemyIdx];
     const enemyEl = document.querySelector(`[data-enemy-idx="${enemyIdx}"]`);
     if (enemyEl) enemyEl.classList.add('enemy-charging');
-    this.setHeroGuardPose(true);
     audio.playWarn();
     this.setTicker(`⚠ 【危】${en.name} 杀招袭来！红环贴合金圈瞬间轻触 / 按空格【见切弹反】！`, 'warn');
 
     if (this.easyMode) {
       this.schedule(() => {
         if (enemyEl) enemyEl.classList.remove('enemy-charging');
-        this.setHeroGuardPose(false);
         this.applyParryOutcome(enemyIdx, 'perfect', onDone);
       }, 480);
       return;
@@ -928,7 +854,6 @@ export class BattleEngine {
       if (this.activeParry !== state || this.ended) return;
       const p = Math.min(1, (now - startTime) / duration);
       state.progress = p;
-      // 外环从 scale 2.35 收缩到 0.72（最佳弹反金圈在 p = 0.68 ~ 0.90）
       const scale = 2.35 - p * 1.63;
       this.els.parryRingOuter.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
       if (p >= 1) {
@@ -946,7 +871,6 @@ export class BattleEngine {
     if (st.raf) cancelAnimationFrame(st.raf);
     this.activeParry = null;
     this.els.parryOverlay.classList.add('hidden');
-    this.setHeroGuardPose(false);
 
     const enemyEl = document.querySelector(`[data-enemy-idx="${st.enemyIdx}"]`);
     if (enemyEl) enemyEl.classList.remove('enemy-charging');
@@ -966,17 +890,14 @@ export class BattleEngine {
     const hero = state.units.jinli;
     const heroSt = getComputedStats(state, 'jinli');
     const enemySel = `[data-enemy-idx="${enemyIdx}"] .stage-enemy-body`;
-    const heroPixelSel = '[data-unit-id="jinli"] .pixel-unit-img';
 
     if (result === 'perfect') {
-      // ⚡ 完美见切弹反！苏妙瑞像素小人瞬间迎刃弹开并迸发像素火花
+      // ⚡ 完美见切弹反！
       audio.playParry();
       this.triggerHitstop(70);
-      this.triggerPartyDash('jinli');
       this.vfx.parrySparks(enemySel);
       this.triggerScreenShake(true);
 
-      // 反震敌方巨额架势 + 回复女主真气
       const counterPosture = 42;
       en.posture = Math.max(0, en.posture - counterPosture);
       hero.mp = Math.min(heroSt.maxMp, hero.mp + 10);
@@ -989,7 +910,7 @@ export class BattleEngine {
         this.spawnStageFloat(enemyIdx, '★ 反震破防！', 'break');
       }
 
-      // 挑选一位同行最高好感的男主发动【护花反击 Cut-in】！
+      // 挑选一位同行最高好感的男主发动【护花反击高清 Cut-in】！
       const aliveAllies = state.partyIds.filter(id => id !== 'jinli' && state.units[id].hp > 0);
       if (aliveAllies.length > 0 && en.hp > 0) {
         aliveAllies.sort((a, b) => (state.affinity[b] || 0) - (state.affinity[a] || 0));
@@ -1005,7 +926,6 @@ export class BattleEngine {
         this.playCutIn(saviorId, '见切护花 · 反击斩', () => {
           en.hp = Math.max(0, en.hp - counterDmg);
           audio.playSlash(true);
-          this.triggerPartyDash(saviorId);
           this.vfx.slashImpact(enemySel, sTpl.element, true, 2);
           this.triggerEnemyHitVisual(enemyIdx, true);
           this.spawnStageFloat(enemyIdx, `护花 -${counterDmg}`, 'mega');
@@ -1029,13 +949,11 @@ export class BattleEngine {
     if (result === 'block') {
       dmg = Math.max(4, Math.round(dmg * 0.38));
       audio.playClick();
-      this.vfx.parrySparks(heroPixelSel);
+      this.vfx.parrySparks('#dock-hero-avatar');
       this.setTicker(`🛡【稳健格挡】化去大半力道，苏妙瑞仅受 ${dmg} 点轻伤！`, '');
     } else {
       audio.playHit();
-      this.triggerPartyHurt('jinli');
       this.triggerScreenShake(false);
-      // 敌方重击打断我方连击
       this.comboState = null;
       this.highlightRing(null);
       this.setTicker(`⚠ ${en.name} 攻势命中苏妙瑞，造成 ${dmg} 点伤害！`, 'warn');

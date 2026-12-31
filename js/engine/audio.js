@@ -63,8 +63,8 @@ class GuofengAudio {
     return this.enabled;
   }
 
-  /** 古筝泛音拨弦 + 柔和 16-bit 晶体泛音（HD-2D 复古交响听感） */
-  pluck(freq, duration = 0.85, volume = 0.05, type = 'triangle', isSfx = false, chipSparkle = false) {
+  /** 古筝泛音拨弦 */
+  pluck(freq, duration = 0.85, volume = 0.05, type = 'triangle', isSfx = false) {
     if (!this.enabled || !freq) return;
     const scale = isSfx ? this.sfxVolume : this.bgmVolume;
     if (scale <= 0.005) return;
@@ -79,29 +79,13 @@ class GuofengAudio {
 
     const peak = Math.max(0.0002, volume * scale);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.05);
-
-    // 16-bit 像素晶体高八度微泛音（极轻、不刺耳，营造八方旅人/星之海质感）
-    if (chipSparkle) {
-      const chipOsc = this.ctx.createOscillator();
-      const chipGain = this.ctx.createGain();
-      chipOsc.type = 'square';
-      chipOsc.frequency.setValueAtTime(freq * 2, now);
-      const chipPeak = Math.max(0.0001, peak * 0.14);
-      chipGain.gain.setValueAtTime(0.0001, now);
-      chipGain.gain.linearRampToValueAtTime(chipPeak, now + 0.008);
-      chipGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.18, duration * 0.45));
-      chipOsc.connect(chipGain);
-      chipGain.connect(this.ctx.destination);
-      chipOsc.start(now);
-      chipOsc.stop(now + Math.min(0.22, duration * 0.5));
-    }
   }
 
   /** 柔音竹箫长音铺底 */
@@ -166,7 +150,7 @@ class GuofengAudio {
       const bNote = bass[this.stepIndex % bass.length];
 
       if (mNote) {
-        this.pluck(mNote, mode === 'battle' ? 0.34 : 1.05, mode === 'battle' ? 0.036 : 0.034, 'triangle', false, mode === 'battle' || this.stepIndex % 2 === 0);
+        this.pluck(mNote, mode === 'battle' ? 0.34 : 1.05, mode === 'battle' ? 0.036 : 0.034, 'triangle', false);
       }
       if (bNote) {
         this.pluck(bNote, 1.15, 0.026, 'sine', false);
@@ -187,7 +171,7 @@ class GuofengAudio {
     }
   }
 
-  playClick() { this.pluck(523.25, 0.10, 0.052, 'triangle', true, true); }
+  playClick() { this.pluck(523.25, 0.12, 0.055, 'sine', true); }
 
   playHover() { this.pluck(659.25, 0.07, 0.02, 'sine', true); }
 
