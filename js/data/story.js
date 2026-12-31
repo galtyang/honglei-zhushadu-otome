@@ -14,7 +14,7 @@ export const STORY_SCENES = {
   // =========================================================
   prologue: {
     loc: '朱砂渡 · 青石长街',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     unlockCg: 'bg_title',
     lines: [
       { speaker: 'narrator', text: '暮秋时节，江南水乡“朱砂渡”枫叶似火，运河上画舫红灯次第亮起，桂花甜香与酒旗风声交织在青石长街。' },
@@ -43,7 +43,7 @@ export const STORY_SCENES = {
         ]
       },
       {
-        bg: 'assets/images/bg_winery.jpg',
+        bg: 'assets/images/bg_winery.jpg?v=5',
         loc: '醉月酒坊 · 临水桂阁',
         unlockCg: 'bg_winery',
         speaker: 'narrator',
@@ -54,7 +54,7 @@ export const STORY_SCENES = {
       { speaker: 'chiyang', sprites: ['chiyang', 'qingzhou'], text: '顾东家你别打趣我了！赶紧把你珍藏的桂花蜜糕端两盘上来，账记在镇远镖局头上！' },
       { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'blush', text: '（折扇轻合，目光温和地落在你破损的衣袖与手腕红痕上）呵呵，原来是霍少爷毛手毛脚闯了祸。小姑娘，在下顾青舟，这酒坊的主人。快坐下歇歇，别理那冒失小子。' },
       {
-        bg: 'assets/images/bg_linhouse.jpg',
+        bg: 'assets/images/bg_linhouse.jpg?v=5',
         loc: '醉月酒坊 · 邻院药香',
         unlockCg: 'bg_linhouse',
         speaker: 'narrator',
@@ -130,7 +130,7 @@ export const STORY_SCENES = {
   // =========================================================
   q_ch1_river_pre: {
     loc: '青莲渡口 · 河滩',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞，请靠我近些。这河滩寒雾透着阴邪，似乎是水魅作祟——若待会儿溅湿衣裳着了凉，我可会心疼的。' },
       { speaker: 'chiyang', sprites: ['chiyang', 'suheng'], text: '啧，温素衡你说话能不能别这么肉麻？苏妙瑞，跟我上，先干翻这群水鬼！' }
@@ -138,7 +138,7 @@ export const STORY_SCENES = {
   },
   q_ch1_river_post: {
     loc: '青莲渡口 · 河滩',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['jinli', 'suheng'], text: '水魅消散，河水重归清澈。温素衡支开旁人，掏出带着淡淡艾草清香的温热丝帕，动作细致地替你拭去颊边水珠。' },
       {
@@ -165,7 +165,7 @@ export const STORY_SCENES = {
 
   q_ch1_sword_pre: {
     loc: '城外荒林 · 黑风寨',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     lines: [
       { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '小丫头，钱老爷托付寻回的传家宝剑名叫【青霜剑】，待会儿进了黑风寨可别被山贼库房里其它花哨赝品晃了眼。' },
       { speaker: 'chiyang', sprites: ['chiyang', 'qingzhou'], text: '放心吧顾东家，看我一腿踹开山寨大门！' }
@@ -173,7 +173,7 @@ export const STORY_SCENES = {
   },
   q_ch1_sword_post: {
     loc: '黑风寨藏宝库',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['jinli', 'qingzhou', 'chiyang'], text: '击退山匪后，兵器架上并排陈列着三柄寒光凛凛的古剑，剑鞘铭文各不相同。' },
       {
@@ -208,7 +208,7 @@ export const STORY_SCENES = {
   // 第一章结束主线：初遇 23 岁清冷毒舌天才谢玄澜 + 收服 24 岁漠北孤鸿剑客楚霜刃
   q_ch1_end_pre: {
     loc: '朱砂渡 · 南城门',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], text: '夜风骤冷，南城门外杀意弥漫。玄煞斥候阵前，一名霜白衣袍、神情冷峻的塞外剑客缓缓拔剑，双眸却被诡异黑雾笼罩！' },
       { speaker: 'shuangren', sprites: ['shuangren'], text: '……奉玄煞令，取四象红玉。挡我剑锋者，无赦。' },
@@ -218,7 +218,7 @@ export const STORY_SCENES = {
   },
   q_ch1_end_post: {
     loc: '朱砂渡 · 南城门',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     unlockCg: 'bg_pier_night',
     lines: [
       { speaker: 'narrator', sprites: ['shuangren', 'xuanlan'], text: '随着苏妙瑞一记太极劲掌震碎黑雾，白衣剑客身形一震，冷灰色的眼眸终于恢复清明。' },
@@ -235,7 +235,7 @@ export const STORY_SCENES = {
   // =========================================================
   q_ch2_spice_pre: {
     loc: '朱砂长街 · 茶行码头',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     lines: [
       { speaker: 'qingzhou', sprites: ['qingzhou', 'shuangren'], text: '茶行托付押运的是【明前龙井与沉香木】。霜刃兄弟与小妙瑞护好货车，莫让山匪惊着她。' },
       { speaker: 'shuangren', sprites: ['qingzhou', 'shuangren'], text: '得令。贼寇敢近苏姑娘三步，霜刃一剑断之。' }
@@ -243,7 +243,7 @@ export const STORY_SCENES = {
   },
   q_ch2_spice_post: {
     loc: '青莲码头 · 货栈',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['jinli', 'qingzhou'], text: '击退截货贼人后，码头管事请你将本趟押运的货单报与他核验，核对无误方可发放额外红利。' },
       {
@@ -271,7 +271,7 @@ export const STORY_SCENES = {
   // 第二章结束主线：营救掌柜 + 23岁清冷天才谢玄澜入队 + 八百年前赤泪真相
   q_ch2_end_pre: {
     loc: '青莲古庵 · 星阵前',
-    bg: 'assets/images/bg_astrology.jpg',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
     unlockCg: 'bg_astrology',
     lines: [
       { speaker: 'narrator', sprites: ['xuanlan', 'jinli'], text: '归云客栈老板娘遭玄煞黑袍长老掳至古庵。危急关头，漫天清冷星辉破空而降——23岁的天才卦师谢玄澜衣袂翻飞踏月现身，一道澄澈玄武水幕稳稳挡在你身前！' },
@@ -281,8 +281,8 @@ export const STORY_SCENES = {
   },
   q_ch2_end_post: {
     loc: '四象古坛 · 八百年前幻境',
-    bg: 'assets/images/bg_astrology.jpg',
-    cg: 'assets/images/cg_crimson_tear.jpg',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
+    cg: 'assets/images/cg_crimson_tear.jpg?v=5',
     unlockCg: 'cg_crimson_tear',
     lines: [
       { speaker: 'narrator', text: '击败玄煞黑袍长老后，青龙、朱雀、白虎、玄武四枚红玉与苏妙瑞胸前的古玉同时绽放绯红光华，将六人牵入八百年前的记忆长河！' },
@@ -298,7 +298,7 @@ export const STORY_SCENES = {
   // =========================================================
   q_ch3_pearl_pre: {
     loc: '东海浅滩 · 碧水礁',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['chiyang', 'qingzhou', 'suheng'], text: '海风微咸，五位风格迥异的男子难得休战相伴，陪你在月色浅滩拾贝说笑。不料深水处竟游出一条守护灵珠的赤鳞妖蟒！' },
       { speaker: 'xuanlan', sprites: ['xuanlan', 'shuangren'], text: '正好试试我们五人齐聚后的【五行相生五连击】！按木、火、土、金、水之序集火攻向妖蟒，别拖后腿！' }
@@ -306,7 +306,7 @@ export const STORY_SCENES = {
   },
   q_ch3_pearl_post: {
     loc: '东海浅滩 · 月映珠光',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'narrator', text: '制服妖蟒后，除了交付给珍宝阁的贡珠，你还意外采到一枚举世无双的绯色珍珠贝，在月光下流转着如泣如诉的暖红光泽。' },
       {
@@ -354,7 +354,7 @@ export const STORY_SCENES = {
 
   q_ch3_intel_pre: {
     loc: '归云客栈 · 二楼雅间',
-    bg: 'assets/images/bg_inn.jpg',
+    bg: 'assets/images/bg_inn.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['jinli'], text: '雅间竹帘后，风流俊美的情报公子【柳香郁】轻摇玉扇，笑吟吟地亮出玄煞秘巢布防图。' },
       { speaker: 'custom', speakerName: '柳香郁', sprites: ['jinli'], text: '苏女侠生得如此灵动可人，这份绝密情报嘛——要么爽快付我 500 两银子；要么……今夜留下来陪在下把酒听琴、抵作报酬，如何呀？' },
@@ -383,7 +383,7 @@ export const STORY_SCENES = {
   },
   q_ch3_intel_post: {
     loc: '城西秘道',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'xuanlan', sprites: ['xuanlan', 'jinli'], text: '玄煞外围伏兵已清。明日月圆，便是与焰帝残魂的最终决战——今夜早些歇息，别明天连拳都握不稳。' },
       { speaker: 'qingzhou', sprites: ['qingzhou', 'jinli'], text: '妙瑞，大战在即，今晚也该去向你心里最牵挂的那个人，说一句心里话了。' }
@@ -395,7 +395,7 @@ export const STORY_SCENES = {
   // =========================================================
   q_ch3_eve: {
     loc: '青莲古渡口 · 决战前夜',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     unlockCg: 'bg_pier_night',
     lines: [
       { speaker: 'narrator', text: '大战前夜，朱砂渡万籁俱寂，唯有一轮明月悬于湖面，画舫红灯随波轻晃。' },
@@ -441,7 +441,7 @@ export const STORY_SCENES = {
         ]
       },
       {
-        bg: 'assets/images/cg_crimson_tear.jpg',
+        bg: 'assets/images/cg_crimson_tear.jpg?v=5',
         loc: '四象古坛 · 最终决战',
         speaker: 'custom',
         speakerName: '玄煞焰帝',
@@ -456,7 +456,7 @@ export const STORY_SCENES = {
   // =========================================================
   visit_chiyang_1: {
     loc: '镇远镖局 · 演武场',
-    bg: 'assets/images/bg_escort.jpg',
+    bg: 'assets/images/bg_escort.jpg?v=5',
     unlockCg: 'bg_escort',
     lines: [
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], fx: 'hop', text: '喝！哈！——喂，苏妙瑞，趴在镇远镖局墙头偷看本少爷练腿法干嘛？是不是觉得我走镖英姿帅呆了？' },
@@ -483,7 +483,7 @@ export const STORY_SCENES = {
   },
   visit_chiyang_2: {
     loc: '镇远镖局 · 朱砂街口',
-    bg: 'assets/images/bg_escort.jpg',
+    bg: 'assets/images/bg_escort.jpg?v=5',
     lines: [
       { speaker: 'chiyang', sprites: ['jinli', 'chiyang'], text: '喏，拿着！刚才押完城西那趟镖，顺路把整条街最后两包刚出锅的糖炒栗子和凤凰糖画全包圆了……才不是怕你馋嘴专门排的队！' },
       {
@@ -510,7 +510,7 @@ export const STORY_SCENES = {
 
   visit_qingzhou_1: {
     loc: '醉月酒坊 · 临水桂阁',
-    bg: 'assets/images/bg_winery.jpg',
+    bg: 'assets/images/bg_winery.jpg?v=5',
     unlockCg: 'bg_winery',
     lines: [
       { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], fx: 'close', text: '（34岁的醉月酒坊东家正摇扇启封一坛陈酿，见你探头进来，眼角漾开温醇宠溺的笑意）小妙瑞的鼻子可真灵，这坛十年秋露桂花醉刚启封就寻过来了。来，替顾叔尝尝甜度合不合心意？' },
@@ -537,7 +537,7 @@ export const STORY_SCENES = {
   },
   visit_qingzhou_2: {
     loc: '醉月酒坊 · 临水露台',
-    bg: 'assets/images/bg_winery.jpg',
+    bg: 'assets/images/bg_winery.jpg?v=5',
     lines: [
       { speaker: 'qingzhou', sprites: ['jinli', 'qingzhou'], text: '晚风起凉了，怎么穿得这么单薄就跑上露台看船？喏，把我这件青衫外氅披上——放心，带着桂花香，不脏。' },
       {
@@ -564,7 +564,7 @@ export const STORY_SCENES = {
 
   visit_suheng_1: {
     loc: '济世药庐 · 晒药廊',
-    bg: 'assets/images/bg_linhouse.jpg',
+    bg: 'assets/images/bg_linhouse.jpg?v=5',
     lines: [
       { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '妙瑞来得正好。今日门外好些闲人借口抓药想打听你的去向，都被我用几副极苦的黄连汤打发走了。来，喝这盅我专门为你小火煨的冰糖雪梨羹。' },
       {
@@ -590,7 +590,7 @@ export const STORY_SCENES = {
   },
   visit_suheng_2: {
     loc: '济世药庐 · 院外长街',
-    bg: 'assets/images/bg_town.jpg',
+    bg: 'assets/images/bg_town.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['suheng', 'jinli'], text: '街口有几个轻浮纨绔正拦住你搭讪，一向斯文清雅的温素衡竟不疾不徐走上前，微笑着往对方茶杯里轻弹了一撮极淡的痒痒草粉，三言两语把那群纨绔吓得连滚带爬逃窜。' },
       { speaker: 'suheng', sprites: ['jinli', 'suheng'], text: '（收起白玉药瓶，转回身面对你时又恢复了如沐春风的温柔）抱歉，方才让你见到我失礼的一面……可谁敢对你无礼，我实在很难保持医者仁心呢。' },
@@ -618,7 +618,7 @@ export const STORY_SCENES = {
 
   visit_xuanlan_1: {
     loc: '灵枢占星阁 · 浑天仪畔',
-    bg: 'assets/images/bg_astrology.jpg',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
     unlockCg: 'bg_astrology',
     lines: [
       { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], fx: 'close', text: '（23岁的天才卦师正垂眸拨动青铜星仪，听见推门声连头也不抬，嗓音清冷带刺）进门踩到我刚画好的星尘线了。苏妙瑞，你每天除了乱闯别人的清净地，就没有更雅致的事可做么？' },
@@ -645,7 +645,7 @@ export const STORY_SCENES = {
   },
   visit_xuanlan_2: {
     loc: '灵枢占星阁 · 圆月洞窗前',
-    bg: 'assets/images/bg_astrology.jpg',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
     lines: [
       { speaker: 'xuanlan', sprites: ['jinli', 'xuanlan'], text: '（月色洒在年轻贵公子清绝的眉眼上，他低声轻叹）昔日在京城钦天监，所有人都捧我为无所不能的天算神童，却无一人敢靠近我三步。我辞官躲来朱砂渡，原想图个清净……谁知偏偏遇上你这么个不怕冷脸的笨蛋。' },
       {
@@ -672,7 +672,7 @@ export const STORY_SCENES = {
 
   visit_shuangren_1: {
     loc: '青莲古渡口 · 柳岸',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '苏姑娘。方才见几名地痞欺凌卖花老翁，已被霜刃以剑鞘击退。老翁硬塞了一支晚香玉，又见你昨日随口提过城南酥饼好吃，在下便一并买来了——尚有余温。' },
       {
@@ -698,7 +698,7 @@ export const STORY_SCENES = {
   },
   visit_shuangren_2: {
     loc: '青莲古渡口 · 画舫旁',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     lines: [
       { speaker: 'narrator', sprites: ['shuangren', 'jinli'], text: '曾被楚霜刃教训过的浪荡子今日痛改前非，捧着新鲜莲蓬鞠躬致谢，把这位不善交际的漠北剑客夸得手足无措。' },
       { speaker: 'shuangren', sprites: ['jinli', 'shuangren'], text: '塞外风沙苦寒，我原以为握剑只为活命与复仇。直到遇见苏姑娘，方知剑亦可护人向善、护心中所爱。' },
@@ -729,7 +729,7 @@ export const STORY_SCENES = {
   // =========================================================
   ending_chiyang: {
     loc: '尾声 · 红衣少主伴天涯',
-    bg: 'assets/images/bg_escort.jpg',
+    bg: 'assets/images/bg_escort.jpg?v=5',
     unlockCg: 'end_chiyang',
     lines: [
       { speaker: 'narrator', text: '玄煞焰帝的百年执念终于在赤泪玉髓的暖光中烟消云散，朱砂渡重归风平浪静。' },
@@ -741,7 +741,7 @@ export const STORY_SCENES = {
   },
   ending_qingzhou: {
     loc: '尾声 · 醉月桂香共余生',
-    bg: 'assets/images/bg_winery.jpg',
+    bg: 'assets/images/bg_winery.jpg?v=5',
     unlockCg: 'end_qingzhou',
     lines: [
       { speaker: 'narrator', text: '尘埃落定，又是一年桂花盛放。醉月酒坊临水回廊红灯高挂，檐下飘出醇厚绵长的桂花酒香。' },
@@ -753,7 +753,7 @@ export const STORY_SCENES = {
   },
   ending_suheng: {
     loc: '尾声 · 济世药香伴朝暮',
-    bg: 'assets/images/bg_linhouse.jpg',
+    bg: 'assets/images/bg_linhouse.jpg?v=5',
     unlockCg: 'end_suheng',
     lines: [
       { speaker: 'narrator', text: '红泪之劫既平，朱砂渡晨雾袅袅。济世药庐飘出温润药香与甜汤气息，秋桂落在并肩执手的二人肩头。' },
@@ -765,7 +765,7 @@ export const STORY_SCENES = {
   },
   ending_xuanlan: {
     loc: '尾声 · 星河尽处惟卿心',
-    bg: 'assets/images/bg_astrology.jpg',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
     unlockCg: 'end_xuanlan',
     lines: [
       { speaker: 'narrator', text: '八百年宿命终结，灵枢占星阁的圆月洞窗外，银河清浅如练，案头摆着一碟温热的桂花糕。' },
@@ -777,7 +777,7 @@ export const STORY_SCENES = {
   },
   ending_shuangren: {
     loc: '尾声 · 孤鸿不孤剑相随',
-    bg: 'assets/images/bg_pier_night.jpg',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
     unlockCg: 'end_shuangren',
     lines: [
       { speaker: 'narrator', text: '清风拂过青莲古渡，一对侠侣并肩立于画舫船头。楚霜刃剑穗上的红泪明珠在月色下熠熠生辉。' },
@@ -789,7 +789,7 @@ export const STORY_SCENES = {
   },
   ending_solo: {
     loc: '尾声 · 女侠独步烟雨路',
-    bg: 'assets/images/bg_title.jpg',
+    bg: 'assets/images/bg_title.jpg?v=5',
     lines: [
       { speaker: 'narrator', text: '玄煞焰帝伏诛，朱砂渡恢复了往日的繁华与安宁。' },
       { speaker: 'jinli', sprites: ['jinli'], text: '虽然顺利平息了大劫，可我一路忙着打架赚钱，好像还没彻底走进哪一位男子的心里呢……' },

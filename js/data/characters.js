@@ -111,7 +111,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: false,
     element: 'earth',
     stone: '赤泪宿缘',
-    sprite: 'assets/images/char_jinli.png?v=4',
+    sprite: 'assets/images/char_jinli.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_jinli.png?v=5',
     defaultRow: 'front',
     joinChapter: 0,
     level: 1,
@@ -131,7 +132,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'fire',
     stone: '青龙红玉',
-    sprite: 'assets/images/char_chiyang.png?v=4',
+    sprite: 'assets/images/char_chiyang.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_chiyang.png?v=5',
     defaultRow: 'front',
     joinChapter: 0,
     level: 1,
@@ -157,7 +159,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'wood',
     stone: '朱雀红玉',
-    sprite: 'assets/images/char_qingzhou.png?v=4',
+    sprite: 'assets/images/char_qingzhou.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_qingzhou.png?v=5',
     defaultRow: 'back',
     joinChapter: 0,
     level: 1,
@@ -183,7 +186,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'metal',
     stone: '白虎红玉',
-    sprite: 'assets/images/char_suheng.png?v=4',
+    sprite: 'assets/images/char_suheng.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_suheng.png?v=5',
     defaultRow: 'back',
     joinChapter: 0,
     level: 1,
@@ -209,7 +213,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'water',
     stone: '玄武红玉',
-    sprite: 'assets/images/char_xuanlan.png?v=4',
+    sprite: 'assets/images/char_xuanlan.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_xuanlan.png?v=5',
     defaultRow: 'back',
     joinChapter: 2,
     level: 3,
@@ -235,7 +240,8 @@ export const CHARACTER_TEMPLATES = {
     isTarget: true,
     element: 'none',
     stone: '孤鸿寒剑',
-    sprite: 'assets/images/char_shuangren.png?v=4',
+    sprite: 'assets/images/char_shuangren.png?v=5',
+    pixelSprite: 'assets/images/pixel/sprite_shuangren.png?v=5',
     defaultRow: 'front',
     joinChapter: 1,
     level: 2,
@@ -258,80 +264,80 @@ export const CHARACTER_TEMPLATES = {
 export const LOVE_INTEREST_IDS = ['chiyang', 'qingzhou', 'suheng', 'xuanlan', 'shuangren'];
 
 /**
- * 工笔水墨全景大地图（bg_town_map.jpg）七大建筑精确锚点坐标
+ * HD-2D 45° 立体像素沙盘全景大地图（bg_town_map.jpg?v=5）七大建筑精确锚点坐标
  */
 export const TOWN_LOCATIONS = [
   {
     id: 'inn',
     name: '归云客栈',
     tag: '投宿升级',
-    sub: '三层朱檐酒楼 · 经验归零投宿升级、全员恢复气血真气',
-    bg: 'assets/images/bg_inn.jpg',
-    x: 39, y: 27
+    sub: '西街红灯酒楼 · 经验归零投宿升级、全员恢复气血真气',
+    bg: 'assets/images/bg_inn.jpg?v=5',
+    x: 20, y: 50
   },
   {
     id: 'guild',
     name: '百晓万事坊',
     tag: '悬赏商行',
-    sub: '长街市集中心 · 接取悬赏委托，采购兵器秘籍与心仪赠礼',
-    bg: 'assets/images/bg_town.jpg',
-    x: 52, y: 69
+    sub: '运河长街市集 · 接取悬赏委托，采购兵器秘籍与心仪赠礼',
+    bg: 'assets/images/bg_town.jpg?v=5',
+    x: 45, y: 46
   },
   {
     id: 'escort',
     name: '镇远镖局',
     tag: '霍赤阳',
-    sub: '东城红旗演武院 · 寻访傲娇直球镖局少主霍赤阳',
-    bg: 'assets/images/bg_escort.jpg',
-    x: 84, y: 50
+    sub: '西北红旗演武院 · 寻访傲娇直球镖局少主霍赤阳',
+    bg: 'assets/images/bg_escort.jpg?v=5',
+    x: 34, y: 21
   },
   {
     id: 'winery',
     name: '醉月酒坊',
     tag: '顾青舟',
-    sub: '西岸桂香临水阁 · 寻访醉月酒坊儒雅东家顾青舟',
-    bg: 'assets/images/bg_winery.jpg',
-    x: 15, y: 66
+    sub: '北岸桂香临水阁 · 寻访醉月酒坊儒雅东家顾青舟',
+    bg: 'assets/images/bg_winery.jpg?v=5',
+    x: 70, y: 24
   },
   {
     id: 'apothecary',
     name: '济世药庐',
     tag: '温素衡',
-    sub: '城中百草青瓦院 · 寻访温润腹黑杏林少主温素衡',
-    bg: 'assets/images/bg_linhouse.jpg',
-    x: 49, y: 46
+    sub: '南岸百草青瓦院 · 寻访温润腹黑杏林少主温素衡',
+    bg: 'assets/images/bg_linhouse.jpg?v=5',
+    x: 61, y: 74
   },
   {
     id: 'astrology',
     name: '灵枢占星阁',
     tag: '谢玄澜',
-    sub: '东山云雾观星塔 · 寻访清冷毒舌天才青年谢玄澜',
-    bg: 'assets/images/bg_astrology.jpg',
-    x: 84, y: 18
+    sub: '东岸星盘八角高塔 · 寻访清冷毒舌天才青年谢玄澜',
+    bg: 'assets/images/bg_astrology.jpg?v=5',
+    x: 86, y: 51
   },
   {
     id: 'pier',
     name: '青莲古渡口',
     tag: '楚霜刃',
-    sub: '南湖红灯画舫码头 · 寻访漠北孤鸿剑客楚霜刃与夜游',
-    bg: 'assets/images/bg_pier_night.jpg',
-    x: 70, y: 81
+    sub: '西南红灯木船码头 · 寻访漠北孤鸿剑客楚霜刃与夜游',
+    bg: 'assets/images/bg_pier_night.jpg?v=5',
+    x: 34, y: 84
   }
 ];
 
-/** 绘卷 CG 画廊定义（新增全景地图、镇远镖局、醉月酒坊） */
+/** 绘卷 CG 画廊定义（全 HD-2D 像素微缩场景与 32-bit 像素结局肖像） */
 export const GALLERY_ITEMS = [
-  { id: 'bg_title', title: '朱砂渡暮色', desc: '绯霞映石桥，江南水乡初见之景。', img: 'assets/images/bg_title.jpg', defaultUnlocked: true },
-  { id: 'bg_town_map', title: '朱砂渡工笔全景图', desc: '运河穿城、七大江湖地标尽收眼底的江南画卷。', img: 'assets/images/bg_town_map.jpg', defaultUnlocked: true },
-  { id: 'bg_escort', title: '镇远镖局演武秋阳', desc: '红旗招展、枫叶翻飞的霍赤阳练武之所。', img: 'assets/images/bg_escort.jpg', defaultUnlocked: false },
-  { id: 'bg_winery', title: '醉月酒坊临水夜阁', desc: '金桂飘落、灯笼映水的顾青舟私酌画廊。', img: 'assets/images/bg_winery.jpg', defaultUnlocked: false },
-  { id: 'bg_linhouse', title: '济世药庐桂影', desc: '温素衡研药煎茶的江南清幽药院。', img: 'assets/images/bg_linhouse.jpg', defaultUnlocked: false },
-  { id: 'bg_astrology', title: '星盘月洞窗', desc: '灵枢占星阁内，谢玄澜推演星轨之所。', img: 'assets/images/bg_astrology.jpg', defaultUnlocked: false },
-  { id: 'bg_pier_night', title: '青莲渡明月', desc: '决战前夜月影婆娑，红灯画舫映星河。', img: 'assets/images/bg_pier_night.jpg', defaultUnlocked: false },
-  { id: 'cg_crimson_tear', title: '赤泪千年玉', desc: '八百年前四象祭坛之上，赤泪玉髓觉醒之刻。', img: 'assets/images/cg_crimson_tear.jpg', defaultUnlocked: false },
-  { id: 'end_chiyang', title: '结局 · 红衣少主伴天涯', desc: '与霍赤阳终成眷属的炙热结局。', img: 'assets/images/char_chiyang.png?v=4', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_qingzhou', title: '结局 · 醉月桂香共余生', desc: '与醉月东家顾青舟相守一生的温柔结局。', img: 'assets/images/char_qingzhou.png?v=4', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_suheng', title: '结局 · 济世药香伴朝暮', desc: '与杏林少主温素衡琴瑟和鸣的偏爱结局。', img: 'assets/images/char_suheng.png?v=4', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_xuanlan', title: '结局 · 星河尽处惟卿心', desc: '与清冷天才谢玄澜勘破天命的倾心结局。', img: 'assets/images/char_xuanlan.png?v=4', isPortrait: true, defaultUnlocked: false },
-  { id: 'end_shuangren', title: '结局 · 孤鸿不孤剑相随', desc: '与漠北剑客楚霜刃双剑合璧的侠侣结局。', img: 'assets/images/char_shuangren.png?v=4', isPortrait: true, defaultUnlocked: false }
+  { id: 'bg_title', title: '朱砂渡暮色', desc: '绯霞映石桥，HD-2D 微缩江南水乡初见之景。', img: 'assets/images/bg_title.jpg?v=5', defaultUnlocked: true },
+  { id: 'bg_town_map', title: '朱砂渡立体像素沙盘', desc: '运河穿城、七大江湖地标尽收眼底的 HD-2D 箱庭全景。', img: 'assets/images/bg_town_map.jpg?v=5', defaultUnlocked: true },
+  { id: 'bg_escort', title: '镇远镖局演武秋阳', desc: '红旗招展、枫叶翻飞的霍赤阳练武演武场。', img: 'assets/images/bg_escort.jpg?v=5', defaultUnlocked: false },
+  { id: 'bg_winery', title: '醉月酒坊临水夜阁', desc: '金桂飘落、灯笼映水的顾青舟私酌画廊。', img: 'assets/images/bg_winery.jpg?v=5', defaultUnlocked: false },
+  { id: 'bg_linhouse', title: '济世药庐桂影', desc: '温素衡研药煎茶的江南清幽药院。', img: 'assets/images/bg_linhouse.jpg?v=5', defaultUnlocked: false },
+  { id: 'bg_astrology', title: '星盘月洞窗', desc: '灵枢占星阁内，谢玄澜推演星轨之所。', img: 'assets/images/bg_astrology.jpg?v=5', defaultUnlocked: false },
+  { id: 'bg_pier_night', title: '青莲渡明月', desc: '决战前夜月影婆娑，红灯画舫映星河。', img: 'assets/images/bg_pier_night.jpg?v=5', defaultUnlocked: false },
+  { id: 'cg_crimson_tear', title: '赤泪千年玉', desc: '八百年前四象祭坛之上，赤泪玉髓觉醒之刻。', img: 'assets/images/cg_crimson_tear.jpg?v=5', defaultUnlocked: false },
+  { id: 'end_chiyang', title: '结局 · 红衣少主伴天涯', desc: '与霍赤阳终成眷属的炙热结局。', img: 'assets/images/char_chiyang.png?v=5', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_qingzhou', title: '结局 · 醉月桂香共余生', desc: '与醉月东家顾青舟相守一生的温柔结局。', img: 'assets/images/char_qingzhou.png?v=5', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_suheng', title: '结局 · 济世药香伴朝暮', desc: '与杏林少主温素衡琴瑟和鸣的偏爱结局。', img: 'assets/images/char_suheng.png?v=5', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_xuanlan', title: '结局 · 星河尽处惟卿心', desc: '与清冷天才谢玄澜勘破天命的倾心结局。', img: 'assets/images/char_xuanlan.png?v=5', isPortrait: true, defaultUnlocked: false },
+  { id: 'end_shuangren', title: '结局 · 孤鸿不孤剑相随', desc: '与漠北剑客楚霜刃双剑合璧的侠侣结局。', img: 'assets/images/char_shuangren.png?v=5', isPortrait: true, defaultUnlocked: false }
 ];

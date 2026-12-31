@@ -167,6 +167,7 @@ class GameApp {
       document.documentElement.scrollLeft = 0;
       document.body.scrollLeft = 0;
       this.currentScreen = name;
+      document.body.dataset.screen = name;
       Object.entries(this.screens).forEach(([k, el]) => {
         el.classList.toggle('active', k === name);
       });
@@ -230,7 +231,7 @@ class GameApp {
       this.dialogue.playScene(STORY_SCENES.prologue, () => {
         this.state.chapter = 1;
         this.enterTown();
-        this.showToast('第一章开启！轻触工笔地图上的七处江湖地标即可寻访或接取委托。', 'gold');
+        this.showToast('第一章开启！轻触 HD-2D 立体沙盘上的七处江湖地标即可寻访或接取委托。', 'gold');
       });
     });
   }
@@ -325,19 +326,33 @@ class GameApp {
         }
       }
 
+      const pixelStandHtml = chars.length > 0
+        ? `<div class="map-pixel-stand">${chars.map(cid => {
+            const t = CHARACTER_TEMPLATES[cid];
+            const el = ELEMENTS[t.element];
+            return `
+              <div class="map-pixel-actor" style="--el-color:${el.color}">
+                <img class="map-pixel-sprite pixel-art" src="${t.pixelSprite || t.sprite}" alt="${t.name}" />
+                <span class="map-pixel-shadow"></span>
+              </div>
+            `;
+          }).join('')}</div>`
+        : '';
+
       const avatarsHtml = chars.length > 0
         ? `<div class="map-node-avatars">${chars.map(cid => {
             const t = CHARACTER_TEMPLATES[cid];
-            return `<span class="mini-avatar-chip"><img src="${t.sprite}" alt="${t.name}" />${t.name}</span>`;
+            return `<span class="mini-avatar-chip"><img class="pixel-art" src="${t.sprite}" alt="${t.name}" />${t.name}</span>`;
           }).join('')}</div>`
         : '';
 
       let tooltipText = loc.sub;
       if (loc.id === 'pier' && this.state.chapter < 2) {
-        tooltipText = '南湖红灯画舫码头 · 晚风习习，常闻神秘黑衣剑客出没踪迹（第二章起楚霜刃驻守）';
+        tooltipText = '西南红灯木船码头 · 晚风习习，常闻神秘黑衣剑客出没踪迹（第二章起楚霜刃驻守）';
       }
 
       node.innerHTML = `
+        ${pixelStandHtml}
         <div class="map-pin-plaque">
           <span class="pin-seal-dot"></span>
           <span class="map-node-name">${loc.name}</span>
@@ -1138,75 +1153,86 @@ class GameApp {
     });
   }
 
-  /** 双层景深红枫飘瓣 + 金色流萤氛围粒子 */
+  /** HD-2D 像素红枫 + Bloom 发光像素流萤 & 战意微尘粒子层 */
   initPetalsAndFireflies() {
     const canvas = document.getElementById('petal-canvas');
     const ctx = canvas.getContext('2d');
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      ctx.imageSmoothingEnabled = false;
     };
     resize();
     window.addEventListener('resize', resize);
 
-    const petals = Array.from({ length: 18 }, () => ({
+    const petals = Array.from({ length: 20 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      size: 3.5 + Math.random() * 4.2,
-      vx: -0.35 - Math.random() * 0.6,
-      vy: 0.42 + Math.random() * 0.68,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.025,
-      alpha: 0.24 + Math.random() * 0.34
+      size: Math.random() < 0.5 ? 4 : 6,
+      vx: -0.32 - Math.random() * 0.58,
+      vy: 0.36 + Math.random() * 0.62,
+      sway: Math.random() * Math.PI * 2,
+      alpha: 0.30 + Math.random() * 0.42
     }));
 
-    const fireflies = Array.from({ length: 16 }, () => ({
+    const fireflies = Array.from({ length: 24 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 1.5 + Math.random() * 2.2,
+      size: Math.random() < 0.45 ? 4 : 2,
       phase: Math.random() * Math.PI * 2,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: -0.15 - Math.random() * 0.28
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: -0.18 - Math.random() * 0.34
     }));
 
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (this.currentScreen === 'title' || this.currentScreen === 'town') {
+      const scr = this.currentScreen;
+
+      if (scr === 'title' || scr === 'town' || scr === 'dialogue') {
         petals.forEach(p => {
-          p.x += p.vx;
+          p.sway += 0.03;
+          p.x += p.vx + Math.sin(p.sway) * 0.25;
           p.y += p.vy;
-          p.rot += p.vrot;
           if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width * 1.15; }
           if (p.x < -20) p.x = canvas.width + 15;
 
+          const sx = Math.round(p.x / 2) * 2;
+          const sy = Math.round(p.y / 2) * 2;
+          const s = p.size;
+          const fade = scr === 'dialogue' ? 0.55 : 1;
           ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = `rgba(216, 70, 58, ${p.alpha})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.46, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        fireflies.forEach(f => {
-          f.phase += 0.032;
-          f.x += f.vx + Math.sin(f.phase * 0.6) * 0.22;
-          f.y += f.vy;
-          if (f.y < -10) { f.y = canvas.height + 10; f.x = Math.random() * canvas.width; }
-          if (f.x < -10) f.x = canvas.width + 10;
-          if (f.x > canvas.width + 10) f.x = -10;
-          const glow = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.55;
-          ctx.save();
-          ctx.fillStyle = `rgba(246, 214, 132, ${glow})`;
-          ctx.shadowColor = '#f2c879';
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = p.alpha * fade;
+          ctx.fillStyle = '#e04f3d';
+          ctx.fillRect(sx, sy, s, s);
+          ctx.fillStyle = '#ff9866';
+          ctx.fillRect(sx + s * 0.5, sy - s * 0.5, s * 0.5, s * 0.5);
           ctx.restore();
         });
       }
+
+      if (scr === 'title' || scr === 'town' || scr === 'dialogue' || scr === 'battle') {
+        const isBattle = scr === 'battle';
+        fireflies.forEach(f => {
+          f.phase += isBattle ? 0.052 : 0.032;
+          f.x += f.vx + Math.sin(f.phase * 0.7) * 0.24;
+          f.y += isBattle ? f.vy * 1.65 : f.vy;
+          if (f.y < -12) { f.y = canvas.height + 12; f.x = Math.random() * canvas.width; }
+          if (f.x < -12) f.x = canvas.width + 12;
+          if (f.x > canvas.width + 12) f.x = -12;
+
+          const glow = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.68;
+          const sx = Math.round(f.x / 2) * 2;
+          const sy = Math.round(f.y / 2) * 2;
+          ctx.save();
+          ctx.globalAlpha = scr === 'dialogue' ? glow * 0.65 : glow;
+          ctx.fillStyle = isBattle ? '#ffbe66' : '#ffe49e';
+          ctx.shadowColor = isBattle ? '#ff6a33' : '#f5c76b';
+          ctx.shadowBlur = isBattle ? 10 : 12;
+          ctx.fillRect(sx, sy, f.size, f.size);
+          ctx.restore();
+        });
+      }
+
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -1215,6 +1241,7 @@ class GameApp {
 
 function bootGame() {
   if (window.__hongleiOtomeApp) return;
+  document.body.dataset.screen = 'title';
   window.__hongleiOtomeApp = new GameApp();
 }
 

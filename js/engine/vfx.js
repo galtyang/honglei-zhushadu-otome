@@ -1,6 +1,6 @@
 /**
- * 60fps Canvas 全屏水墨刀光、金铁弹反火星与五行爆裂特效引擎
- * 专为【全屏水墨擂台 · 即时破锋弹反 × 五行合击】打造真实动作打击感
+ * 60fps HD-2D 像素辉光特效引擎（Retro Pixel Core × Modern HD Bloom）
+ * 专为【HD-2D 3D透视像素擂台 · 破锋斩QTE × 见切弹反 × 巨型像素Boss】打造
  */
 
 export class BattleVfx {
@@ -27,7 +27,10 @@ export class BattleVfx {
     const h = this.canvas.clientHeight || window.innerHeight;
     this.canvas.width = w * dpr;
     this.canvas.height = h * dpr;
-    if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.ctx) {
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.ctx.imageSmoothingEnabled = false;
+    }
   }
 
   startLoop() {
@@ -53,88 +56,85 @@ export class BattleVfx {
 
   getCenterOfElement(selector) {
     const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
-    if (!el || !this.canvas) return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.42 };
+    if (!el || !this.canvas) return { x: window.innerWidth * 0.62, y: window.innerHeight * 0.44 };
     const rect = el.getBoundingClientRect();
     const cRect = this.canvas.getBoundingClientRect();
     return {
       x: rect.left - cRect.left + rect.width * 0.5,
-      y: rect.top - cRect.top + rect.height * 0.45
+      y: rect.top - cRect.top + rect.height * 0.46
     };
   }
 
   getPalette(element) {
     return {
-      wood:  ['#54a876', '#8fe3b1', '#e0ffeb'],
-      fire:  ['#e05644', '#ff8c42', '#fff0a6'],
-      earth: ['#d19b4a', '#f2c777', '#fff4cc'],
-      metal: ['#e3cb73', '#fff4ba', '#ffffff'],
-      water: ['#5596c9', '#8cd3ff', '#e8f9ff'],
-      none:  ['#d8e8f5', '#ffffff', '#9cb4cc'],
-      heal:  ['#58c98a', '#a8f5c7', '#ffeaa7']
-    }[element] || ['#e05644', '#ffd37a', '#ffffff'];
+      wood:  ['#48b572', '#8cf5b0', '#e6ffef'],
+      fire:  ['#e34f3d', '#ff9642', '#fff3ad'],
+      earth: ['#d69c42', '#f7cf79', '#fff6d1'],
+      metal: ['#ebd273', '#fff4ba', '#ffffff'],
+      water: ['#4b97d6', '#8cd9ff', '#ebfbff'],
+      none:  ['#c9e0f5', '#ffffff', '#8faec9'],
+      heal:  ['#4ecc84', '#a8f8c8', '#fff0b3']
+    }[element] || ['#e34f3d', '#ffd67a', '#ffffff'];
   }
 
-  /** 破锋重斩 + 五行爆裂（isPerfect 时触发全屏水墨刀光与闪白冲击） */
+  /** HD-2D 破锋像素刃芒 + Bloom 爆发 */
   slashImpact(selector, element = 'fire', isPerfect = false, comboCount = 1) {
     if (!this.ctx) return;
     this.resize();
     const { x, y } = this.getCenterOfElement(selector);
     const palette = this.getPalette(element);
 
-    // 1. 完美破锋或高连击触发瞬间画面亮白微闪
     if (isPerfect || comboCount >= 2) {
       this.flashes.push({
         color: isPerfect ? '#fff4d2' : palette[1],
-        alpha: isPerfect ? 0.32 : 0.18,
-        decay: 0.045
+        alpha: isPerfect ? 0.30 : 0.16,
+        decay: 0.048
       });
     }
 
-    // 2. 巨型斜向水墨剑气斩痕（核心白亮刃芒 + 外缘五行辉光）
+    // 阶梯像素剑气斩痕
     const slashCount = isPerfect ? (comboCount >= 2 ? 3 : 2) : 1;
     for (let s = 0; s < slashCount; s++) {
       this.slashes.push({
         x: x + (Math.random() - 0.5) * 28,
         y: y + (Math.random() - 0.5) * 22,
-        angle: (-0.52 + s * 0.92) + (Math.random() - 0.5) * 0.25,
-        length: (isPerfect ? 340 : 210) + comboCount * 30,
-        width: isPerfect ? 12 : 7,
+        angle: (-0.54 + s * 0.94) + (Math.random() - 0.5) * 0.22,
+        length: (isPerfect ? 320 : 200) + comboCount * 28,
+        width: isPerfect ? 12 : 8,
         color: palette[1],
         glow: palette[0],
         life: 1.0,
-        decay: isPerfect ? 0.055 : 0.075
+        decay: isPerfect ? 0.056 : 0.078
       });
     }
 
-    // 3. 扩散灵纹冲击波
+    // 像素八角扩散冲击波
     const ringCount = isPerfect || comboCount >= 2 ? 2 : 1;
     for (let r = 0; r < ringCount; r++) {
       this.rings.push({
         x, y,
-        radius: 16 + r * 20,
-        maxRadius: (isPerfect ? 185 : 115) + r * 48 + comboCount * 16,
+        radius: 14 + r * 18,
+        maxRadius: (isPerfect ? 175 : 110) + r * 44 + comboCount * 14,
         color: palette[r % palette.length],
-        alpha: 0.95,
-        lineWidth: isPerfect ? 4.5 : 2.6
+        alpha: 0.96,
+        lineWidth: isPerfect ? 4 : 3
       });
     }
 
-    // 4. 高速飞溅五行粒子
-    const count = (isPerfect ? 46 : 24) + comboCount * 6;
+    // 高速飞溅硬边像素火花（带高清 Bloom 拖尾）
+    const count = (isPerfect ? 48 : 26) + comboCount * 6;
     for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const speed = (isPerfect ? 4.2 : 2.8) + Math.random() * (isPerfect ? 9.5 : 5.5);
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.42;
+      const speed = (isPerfect ? 4.4 : 2.8) + Math.random() * (isPerfect ? 9.2 : 5.2);
       this.particles.push({
-        x: x + (Math.random() - 0.5) * 28,
-        y: y + (Math.random() - 0.5) * 28,
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 24,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (isPerfect ? 1.2 : 0),
-        gravity: 0.14,
-        size: 3 + Math.random() * (isPerfect ? 6.5 : 4.2),
+        vy: Math.sin(angle) * speed - (isPerfect ? 1.4 : 0),
+        gravity: 0.16,
+        size: isPerfect ? (Math.random() < 0.4 ? 8 : 5) : 4,
         color: palette[i % palette.length],
-        shape: element === 'wood' ? 'leaf' : element === 'water' ? 'star' : 'spark',
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.22,
+        shape: i % 5 === 0 ? 'pxCross' : 'pxSquare',
         life: 1.0,
         decay: 0.022 + Math.random() * 0.018
       });
@@ -143,7 +143,6 @@ export class BattleVfx {
     this.startLoop();
   }
 
-  /** 兼容旧调用 */
   burst(selector, element = 'fire', comboCount = 1) {
     if (element === 'heal') {
       this.healGlow(selector);
@@ -152,25 +151,23 @@ export class BattleVfx {
     this.slashImpact(selector, element, comboCount >= 2, comboCount);
   }
 
-  /** 甘露治疗上升星光 */
+  /** HD-2D 甘露上升像素十字星光 */
   healGlow(selector) {
     if (!this.ctx) return;
     this.resize();
     const { x, y } = this.getCenterOfElement(selector);
     const palette = this.getPalette('heal');
-    this.rings.push({ x, y, radius: 14, maxRadius: 120, color: palette[1], alpha: 0.85, lineWidth: 3 });
-    for (let i = 0; i < 28; i++) {
+    this.rings.push({ x, y, radius: 14, maxRadius: 115, color: palette[1], alpha: 0.88, lineWidth: 3 });
+    for (let i = 0; i < 30; i++) {
       this.particles.push({
         x: x + (Math.random() - 0.5) * 90,
         y: y + (Math.random() - 0.5) * 40,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -(1.8 + Math.random() * 3.4),
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: -(1.8 + Math.random() * 3.2),
         gravity: 0,
-        size: 3.5 + Math.random() * 4.5,
+        size: i % 3 === 0 ? 7 : 4,
         color: palette[i % palette.length],
-        shape: 'star',
-        rot: 0,
-        vrot: 0.06,
+        shape: i % 2 === 0 ? 'pxCross' : 'pxSquare',
         life: 1.0,
         decay: 0.02 + Math.random() * 0.015
       });
@@ -178,70 +175,116 @@ export class BattleVfx {
     this.startLoop();
   }
 
-  /** 见切弹反：清脆金铁交鸣 + 十字星芒 + 36颗重力铁花四溅 */
+  /** 见切弹反：像素十字金芒 + 42 颗重力像素铁花四溅 */
   parrySparks(selector) {
     if (!this.ctx) return;
     this.resize();
     const { x, y } = this.getCenterOfElement(selector);
 
-    this.flashes.push({ color: '#ffeaa0', alpha: 0.36, decay: 0.06 });
-    this.rings.push({ x, y, radius: 12, maxRadius: 170, color: '#ffe48a', alpha: 1.0, lineWidth: 5 });
-    this.rings.push({ x, y, radius: 24, maxRadius: 230, color: '#ff9642', alpha: 0.8, lineWidth: 2.5 });
+    this.flashes.push({ color: '#ffeda6', alpha: 0.36, decay: 0.06 });
+    this.rings.push({ x, y, radius: 12, maxRadius: 165, color: '#ffe58c', alpha: 1.0, lineWidth: 5 });
+    this.rings.push({ x, y, radius: 24, maxRadius: 225, color: '#ff9642', alpha: 0.82, lineWidth: 3 });
 
-    // 十字金芒
+    // 十字像素金芒
     this.slashes.push({ x, y, angle: 0, length: 240, width: 8, color: '#ffffff', glow: '#ffd666', life: 1.0, decay: 0.08 });
-    this.slashes.push({ x, y, angle: Math.PI / 2, length: 200, width: 7, color: '#ffffff', glow: '#ffd666', life: 1.0, decay: 0.08 });
+    this.slashes.push({ x, y, angle: Math.PI / 2, length: 200, width: 8, color: '#ffffff', glow: '#ffd666', life: 1.0, decay: 0.08 });
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 42; i++) {
       const a = Math.random() * Math.PI * 2;
       const spd = 4.5 + Math.random() * 11;
       this.particles.push({
         x, y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 2.2,
+        vy: Math.sin(a) * spd - 2.4,
         gravity: 0.28,
-        size: 2.5 + Math.random() * 4,
+        size: i % 4 === 0 ? 6 : 4,
         color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? '#ffe07d' : '#ff8c38',
-        shape: 'spark',
-        rot: a,
-        vrot: 0,
+        shape: i % 5 === 0 ? 'pxCross' : 'pxSquare',
         life: 1.0,
-        decay: 0.024 + Math.random() * 0.022
+        decay: 0.023 + Math.random() * 0.022
       });
     }
 
     this.startLoop();
   }
 
-  /** 架势破防 / 破阵碎盾震撼爆裂 */
+  /** 架势破防 BREAK! 像素碎盾震撼爆裂 */
   breakBurst(selector) {
     if (!this.ctx) return;
     this.resize();
     const { x, y } = this.getCenterOfElement(selector);
 
-    this.flashes.push({ color: '#ffae52', alpha: 0.42, decay: 0.04 });
-    this.rings.push({ x, y, radius: 18, maxRadius: 260, color: '#ffd86b', alpha: 1.0, lineWidth: 6 });
-    this.rings.push({ x, y, radius: 32, maxRadius: 320, color: '#e0463a', alpha: 0.9, lineWidth: 3.5 });
+    this.flashes.push({ color: '#ffb45c', alpha: 0.42, decay: 0.042 });
+    this.rings.push({ x, y, radius: 18, maxRadius: 255, color: '#ffd86b', alpha: 1.0, lineWidth: 6 });
+    this.rings.push({ x, y, radius: 32, maxRadius: 310, color: '#e0463a', alpha: 0.92, lineWidth: 4 });
 
-    for (let i = 0; i < 52; i++) {
-      const a = (Math.PI * 2 * i) / 52 + (Math.random() - 0.5) * 0.2;
+    for (let i = 0; i < 54; i++) {
+      const a = (Math.PI * 2 * i) / 54 + (Math.random() - 0.5) * 0.2;
       const spd = 5 + Math.random() * 10;
       this.particles.push({
         x, y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd,
         gravity: 0.16,
-        size: 4 + Math.random() * 6,
+        size: i % 3 === 0 ? 8 : 5,
         color: i % 2 === 0 ? '#ffe58f' : '#ff5f4d',
-        shape: 'star',
-        rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 0.25,
+        shape: i % 2 === 0 ? 'pxCross' : 'pxSquare',
         life: 1.0,
         decay: 0.018 + Math.random() * 0.016
       });
     }
 
     this.startLoop();
+  }
+
+  /** 绘制像素风八角冲击环 */
+  drawPixelOctagon(ctx, cx, cy, r) {
+    const k = 0.4142 * r;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(cx - k), Math.round(cy - r));
+    ctx.lineTo(Math.round(cx + k), Math.round(cy - r));
+    ctx.lineTo(Math.round(cx + r), Math.round(cy - k));
+    ctx.lineTo(Math.round(cx + r), Math.round(cy + k));
+    ctx.lineTo(Math.round(cx + k), Math.round(cy + r));
+    ctx.lineTo(Math.round(cx - k), Math.round(cy + r));
+    ctx.lineTo(Math.round(cx - r), Math.round(cy + k));
+    ctx.lineTo(Math.round(cx - r), Math.round(cy - k));
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  /** 绘制 HD-2D 像素方块构成的阶梯剑气斩痕 */
+  drawPixelSlash(ctx, s) {
+    ctx.save();
+    ctx.translate(Math.round(s.x), Math.round(s.y));
+    ctx.rotate(s.angle);
+    ctx.globalAlpha = s.life;
+
+    const steps = 22;
+    const halfLen = s.length * 0.52;
+    const maxW = Math.max(3, Math.round((s.width || 8) * s.life));
+    const cell = 4;
+
+    ctx.shadowColor = s.glow;
+    ctx.shadowBlur = 18;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const px = -halfLen + t * halfLen * 2;
+      const arc = Math.sin(t * Math.PI);
+      const py = Math.round((1 - arc) * -14 + arc * 12);
+      const h = Math.max(cell, Math.round(maxW * arc * 1.35));
+      const snapX = Math.round(px / cell) * cell;
+      const snapY = Math.round(py / cell) * cell;
+
+      ctx.fillStyle = s.color;
+      ctx.fillRect(snapX, snapY - Math.round(h * 0.5), cell * 2, h);
+
+      // 内芯白亮像素刃
+      const coreH = Math.max(2, Math.round(h * 0.44));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(snapX, snapY - Math.round(coreH * 0.5), cell * 2, coreH);
+    }
+    ctx.restore();
   }
 
   updateAndDraw() {
@@ -265,11 +308,11 @@ export class BattleVfx {
       ctx.restore();
     }
 
-    // 2. 扩散灵纹光环
+    // 2. 像素八角扩散光环（配现代 Bloom 辉光）
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];
       r.radius += (r.maxRadius - r.radius) * 0.2;
-      r.alpha -= 0.042;
+      r.alpha -= 0.044;
       if (r.alpha <= 0.02) {
         this.rings.splice(i, 1);
         continue;
@@ -280,13 +323,11 @@ export class BattleVfx {
       ctx.shadowColor = r.color;
       ctx.shadowBlur = 14;
       ctx.lineWidth = r.lineWidth;
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-      ctx.stroke();
+      this.drawPixelOctagon(ctx, r.x, r.y, r.radius);
       ctx.restore();
     }
 
-    // 3. 双层水墨剑气斩痕（外辉光 + 内白刃芒）
+    // 3. HD-2D 像素阶梯剑气斩痕
     for (let i = this.slashes.length - 1; i >= 0; i--) {
       const s = this.slashes[i];
       s.life -= s.decay || 0.07;
@@ -294,67 +335,39 @@ export class BattleVfx {
         this.slashes.splice(i, 1);
         continue;
       }
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.angle);
-      ctx.globalAlpha = s.life;
-      ctx.lineCap = 'round';
-      // 外刃辉光
-      ctx.shadowColor = s.glow;
-      ctx.shadowBlur = 22;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = (s.width || 8) * s.life;
-      ctx.beginPath();
-      ctx.moveTo(-s.length * 0.55, -14);
-      ctx.quadraticCurveTo(0, 16, s.length * 0.55, -10);
-      ctx.stroke();
-      // 中心白亮寒芒
-      ctx.shadowBlur = 6;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.5, (s.width || 8) * 0.38 * s.life);
-      ctx.stroke();
-      ctx.restore();
+      this.drawPixelSlash(ctx, s);
     }
 
-    // 4. 粒子系统
+    // 4. 硬边像素方块 / 十字星粒子 + Bloom
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vx *= 0.94;
-      p.vy = p.vy * 0.94 + (p.gravity || 0);
-      p.rot += p.vrot;
+      p.vy += p.gravity;
+      p.vx *= 0.96;
       p.life -= p.decay;
       if (p.life <= 0) {
         this.particles.splice(i, 1);
         continue;
       }
+      const snapX = Math.round(p.x / 2) * 2;
+      const snapY = Math.round(p.y / 2) * 2;
+      const sz = Math.max(2, Math.round(p.size * (0.4 + p.life * 0.6)));
+
       ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.globalAlpha = p.life;
       ctx.fillStyle = p.color;
-      if (p.shape === 'leaf') {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.shape === 'star') {
-        ctx.beginPath();
-        ctx.moveTo(0, -p.size);
-        ctx.lineTo(p.size * 0.34, -p.size * 0.34);
-        ctx.lineTo(p.size, 0);
-        ctx.lineTo(p.size * 0.34, p.size * 0.34);
-        ctx.lineTo(0, p.size);
-        ctx.lineTo(-p.size * 0.34, p.size * 0.34);
-        ctx.lineTo(-p.size, 0);
-        ctx.lineTo(-p.size * 0.34, -p.size * 0.34);
-        ctx.closePath();
-        ctx.fill();
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+
+      if (p.shape === 'pxCross') {
+        const arm = Math.max(2, Math.round(sz * 0.4));
+        ctx.fillRect(snapX - sz, snapY - Math.round(arm / 2), sz * 2, arm);
+        ctx.fillRect(snapX - Math.round(arm / 2), snapY - sz, arm, sz * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(snapX - 1, snapY - 1, 2, 2);
       } else {
-        // 火星拉长拖尾感
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.size * 1.5, p.size * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(snapX - Math.round(sz / 2), snapY - Math.round(sz / 2), sz, sz);
       }
       ctx.restore();
     }
